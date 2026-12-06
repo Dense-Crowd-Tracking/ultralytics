@@ -1,78 +1,45 @@
 ---
 comments: true
-description: Dive into advanced data exploration with Ultralytics Explorer. Perform semantic searches, execute SQL queries, and leverage AI-powered natural language insights for seamless data analysis.
-keywords: Ultralytics Explorer, data exploration, semantic search, vector similarity, SQL queries, AI, natural language queries, machine learning, OpenAI, LLMs, Ultralytics HUB
+description: Explore the PASCAL VOC dataset with the Ultralytics Explorer API - build an embeddings table, run similarity and SQL searches, and ask natural-language questions.
+keywords: Ultralytics Explorer, data exploration, semantic search, vector similarity, SQL queries, AI, natural language queries, machine learning, OpenAI, LLMs, Ultralytics Platform
 ---
 
 # VOC Exploration Example
 
-<div align="center">
-
-<a href="https://www.ultralytics.com/events/yolovision" target="_blank"><img width="1024%" src="https://github.com/ultralytics/docs/releases/download/0/ultralytics-yolov8-banner.avif" alt="Ultralytics YOLO banner"></a>
-<a href="https://docs.ultralytics.com/zh">中文</a> |
-<a href="https://docs.ultralytics.com/ko">한국어</a> |
-<a href="https://docs.ultralytics.com/ja">日本語</a> |
-<a href="https://docs.ultralytics.com/ru">Русский</a> |
-<a href="https://docs.ultralytics.com/de">Deutsch</a> |
-<a href="https://docs.ultralytics.com/fr">Français</a> |
-<a href="https://docs.ultralytics.com/es/">Español</a> |
-<a href="https://docs.ultralytics.com/pt">Português</a> |
-<a href="https://docs.ultralytics.com/tr">Türkçe</a> |
-<a href="https://docs.ultralytics.com/vi">Tiếng Việt</a> |
-<a href="https://docs.ultralytics.com/ar">العربية</a>
-<br>
-
-<br>
-    <a href="https://github.com/ultralytics/ultralytics/actions/workflows/ci.yml"><img src="https://github.com/ultralytics/ultralytics/actions/workflows/ci.yml/badge.svg" alt="Ultralytics CI"></a>
-    <a href="https://pepy.tech/projects/ultralytics"><img src="https://static.pepy.tech/badge/ultralytics" alt="Ultralytics Downloads"></a>
-    <a href="https://zenodo.org/badge/latestdoi/264818686"><img src="https://zenodo.org/badge/264818686.svg" alt="Ultralytics YOLO Citation"></a>
-    <a href="https://discord.com/invite/ultralytics"><img alt="Ultralytics Discord" src="https://img.shields.io/discord/1089800235347353640?logo=discord&logoColor=white&label=Discord&color=blue"></a>
-    <a href="https://community.ultralytics.com/"><img alt="Ultralytics Forums" src="https://img.shields.io/discourse/users?server=https%3A%2F%2Fcommunity.ultralytics.com&logo=discourse&label=Forums&color=blue"></a>
-    <a href="https://reddit.com/r/ultralytics"><img alt="Ultralytics Reddit" src="https://img.shields.io/reddit/subreddit-subscribers/ultralytics?style=flat&logo=reddit&logoColor=white&label=Reddit&color=blue"></a>
-    <br>
-    <a href="https://console.paperspace.com/github/ultralytics/ultralytics"><img src="https://assets.paperspace.io/img/gradient-badge.svg" alt="Run Ultralytics on Gradient"></a>
-    <a href="https://colab.research.google.com/github/ultralytics/ultralytics/blob/main/examples/tutorial.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open Ultralytics In Colab"></a>
-    <a href="https://www.kaggle.com/models/ultralytics/yolo11"><img src="https://kaggle.com/static/images/open-in-kaggle.svg" alt="Open Ultralytics In Kaggle"></a>
-    <a href="https://mybinder.org/v2/gh/ultralytics/ultralytics/HEAD?labpath=examples%2Ftutorial.ipynb"><img src="https://mybinder.org/badge_logo.svg" alt="Open Ultralytics In Binder"></a>
-<br>
-</div>
-
-Welcome to the Ultralytics Explorer API notebook! This notebook serves as the starting point for exploring the various resources available to help you get started with using Ultralytics to explore your datasets using with the power of semantic search. You can utilities out of the box that allow you to examine specific types of labels using vector search or even SQL queries.
-
-Try `yolo explorer` powered by Explorer API
-
-Simply `pip install ultralytics` and run `yolo explorer` in your terminal to run custom queries and semantic search on your datasets right inside your browser!
-
 !!! warning "Community Note ⚠️"
 
-    As of **`ultralytics>=8.3.10`**, Ultralytics explorer support has been deprecated. But don't worry! You can now access similar and even enhanced functionality through [Ultralytics HUB](https://hub.ultralytics.com/), our intuitive no-code platform designed to streamline your workflow. With Ultralytics HUB, you can continue exploring, visualizing, and managing your data effortlessly, all without writing a single line of code. Make sure to check it out and take advantage of its powerful features!🚀
+    As of **`ultralytics>=8.3.12`**, Ultralytics Explorer has been removed. To use Explorer, install `pip install ultralytics==8.3.11`. Similar (and expanded) dataset exploration features are available in [Ultralytics Platform](https://platform.ultralytics.com).
+
+This example walks through the [Explorer API](api.md) on the [VOC](../detect/voc.md) dataset: building an embeddings table, running semantic and SQL searches, and asking natural-language questions. The same steps power the `yolo explorer` [GUI](dashboard.md).
 
 ## Setup
 
-Pip install `ultralytics` and [dependencies](https://github.com/ultralytics/ultralytics/blob/main/pyproject.toml) and check software and hardware.
+Install the pinned `ultralytics` release with the Explorer extras, then check software and hardware.
 
 ```bash
-%pip install ultralytics[explorer] openai
+pip install "ultralytics[explorer]==8.3.11" openai
 yolo checks
 ```
 
 ## Similarity Search
 
-Utilize the power of vector similarity search to find the similar data points in your dataset along with their distance in the embedding space. Simply create an embeddings table for the given dataset-model pair. It is only needed once, and it is reused automatically.
+Use [vector similarity search](https://www.ultralytics.com/glossary/vector-search) to find similar data points in your dataset along with their distance in the embedding space. First create an embeddings table for the given dataset-model pair; it is only built once and is reused automatically.
 
 ```python
+from ultralytics import Explorer
+
 exp = Explorer("VOC.yaml", model="yolo11n.pt")
 exp.create_embeddings_table()
 ```
 
-One the embeddings table is built, you can get run semantic search in any of the following ways:
+Once the embeddings table is built, you can run semantic search in any of the following ways:
 
-- On a given index / list of indices in the dataset like - exp.get_similar(idx=[1,10], limit=10)
-- On any image/ list of images not in the dataset - exp.get_similar(img=["path/to/img1", "path/to/img2"], limit=10) In case of multiple inputs, the aggregate of their embeddings is used.
+- On a given index/list of indices in the dataset, e.g., `exp.get_similar(idx=[1, 10], limit=10)`
+- On any image or list of images not in the dataset, e.g., `exp.get_similar(img=["path/to/img1", "path/to/img2"], limit=10)`. In case of multiple inputs, the aggregate of their embeddings is used.
 
-You get a pandas dataframe with the limit number of most similar data points to the input, along with their distance in the embedding space. You can use this dataset to perform further filtering
+You get a pandas DataFrame with the `limit` number of most similar data points to the input, along with their distance in the embedding space. You can use this dataset to perform further filtering.
 
-![Similarity search table](https://github.com/ultralytics/docs/releases/download/0/similarity-search-table.avif)
+![Ultralytics Explorer similarity search results](https://cdn.ul.run/i/7bc3e4197cd7ca856669bcbbac8a7097.avif)
 
 ```python
 # Search dataset by index
@@ -80,9 +47,9 @@ similar = exp.get_similar(idx=1, limit=10)
 similar.head()
 ```
 
-You can use the also plot the similar samples directly using the `plot_similar` util
+You can also plot the similar samples directly using the `plot_similar` util:
 
-![Similarity search image 1](https://github.com/ultralytics/docs/releases/download/0/similarity-search-image-1.avif)
+![Similar images found by vector search](https://cdn.ul.run/i/2c62a2c28653d628ae17c5cc4568680a.avif)
 
 ```python
 exp.plot_similar(idx=6500, limit=20)
@@ -91,66 +58,60 @@ exp.plot_similar(idx=[100, 101], limit=10)  # Can also pass list of idxs or imgs
 exp.plot_similar(img="https://ultralytics.com/images/bus.jpg", limit=10, labels=False)  # Can also pass external images
 ```
 
-![Similarity search image 2](https://github.com/ultralytics/docs/releases/download/0/similarity-search-image-2.avif)
+![Similarity search visualization with embeddings](https://cdn.ul.run/i/48a61d23a99209bde56371d8e6618fcb.avif)
 
-## Ask AI: Search or filter with Natural Language
+## Ask AI: Search or Filter with Natural Language
 
-You can prompt the Explorer object with the kind of data points you want to see, and it'll try to return a dataframe with those. Because it is powered by LLMs, it doesn't always get it right. In that case, it'll return None.
+You can prompt the Explorer object with the kind of data points you want to see, and it will try to return a DataFrame with those results. Because it is powered by [LLMs](https://www.ultralytics.com/glossary/large-language-model-llm), it does not always get it right. In that case, it will return `None`.
 
-![Ask ai table](https://github.com/ultralytics/docs/releases/download/0/ask-ai-nlp-table.avif)
+![Ultralytics Explorer Ask AI natural language query results](https://cdn.ul.run/i/0f9ec7f0a50dc1c642119451251be4d4.avif)
 
 ```python
 df = exp.ask_ai("show me images containing more than 10 objects with at least 2 persons")
 df.head(5)
 ```
 
-for plotting these results you can use `plot_query_result` util Example:
+To plot these results, you can use the `plot_query_result` utility:
 
-```python
-plt = plot_query_result(exp.ask_ai("show me 10 images containing exactly 2 persons"))
-Image.fromarray(plt)
-```
-
-![Ask ai image 1](https://github.com/ultralytics/docs/releases/download/0/ask-ai-nlp-image-1.avif)
+![Ask AI query result showing matched images](https://cdn.ul.run/i/338a00d3c6a4ebc907f1353991900120.avif)
 
 ```python
 # plot
 from PIL import Image
-
 from ultralytics.data.explorer import plot_query_result
 
 plt = plot_query_result(exp.ask_ai("show me 10 images containing exactly 2 persons"))
 Image.fromarray(plt)
 ```
 
-## Run SQL queries on your Dataset
+## Run SQL Queries on Your Dataset
 
-Sometimes you might want to investigate a certain type of entries in your dataset. For this Explorer allows you to execute SQL queries. It accepts either of the formats:
+Sometimes you might want to investigate certain entries in your dataset. For this, Explorer allows you to execute SQL queries. It accepts either of the following formats:
 
-- Queries beginning with "WHERE" will automatically select all columns. This can be thought of as a shorthand query
-- You can also write full queries where you can specify which columns to select
+- Queries beginning with "WHERE" will automatically select all columns. This can be thought of as a shorthand query.
+- You can also write full queries where you can specify which columns to select.
 
 This can be used to investigate model performance and specific data points. For example:
 
-- let's say your model struggles on images that have humans and dogs. You can write a query like this to select the points that have at least 2 humans AND at least one dog.
+- If your model struggles on images that contain people and dogs, you can write a query like the one below to select the points that have at least 2 people AND at least one dog.
 
-You can combine SQL query and semantic search to filter down to specific type of results
+You can combine SQL queries and semantic search to filter down to specific types of results.
 
 ```python
 table = exp.sql_query("WHERE labels LIKE '%person, person%' AND labels LIKE '%dog%' LIMIT 10")
 exp.plot_sql_query("WHERE labels LIKE '%person, person%' AND labels LIKE '%dog%' LIMIT 10", labels=True)
 ```
 
-![SQL queries table](https://github.com/ultralytics/docs/releases/download/0/sql-queries-table.avif)
+![Explorer SQL query results table](https://cdn.ul.run/i/729048fc1dc616f8fe3f603736de30c9.avif)
 
 ```python
 table = exp.sql_query("WHERE labels LIKE '%person, person%' AND labels LIKE '%dog%' LIMIT 10")
 print(table)
 ```
 
-Just like similarity search, you also get a util to directly plot the sql queries using `exp.plot_sql_query`
+Just like similarity search, you can plot SQL query results directly with `exp.plot_sql_query`:
 
-![SQL queries image 1](https://github.com/ultralytics/docs/releases/download/0/sql-query-image-1.avif)
+![SQL query matched images visualization](https://cdn.ul.run/i/86cc437bdadbe876ee3dc564add4bbb4.avif)
 
 ```python
 exp.plot_sql_query("WHERE labels LIKE '%person, person%' AND labels LIKE '%dog%' LIMIT 10", labels=True)
@@ -165,19 +126,21 @@ table = exp.table
 print(table.schema)
 ```
 
-### Run raw queries¶
+### Run raw queries
 
-Vector Search finds the nearest vectors from the database. In a recommendation system or search engine, you can find similar products from the one you searched. In LLM and other AI applications, each data point can be presented by the embeddings generated from some models, it returns the most relevant features.
+Vector search finds the nearest vectors in the database. In a [recommendation system](https://www.ultralytics.com/glossary/recommendation-system) or search engine, it finds products similar to the one you searched for. In LLM and other AI applications, each data point can be represented by [embeddings](https://www.ultralytics.com/glossary/embeddings) generated by a model, and vector search returns the most relevant ones.
 
-A search in high-dimensional vector space, is to find K-Nearest-Neighbors (KNN) of the query vector.
+A search in high-dimensional vector space finds the [k-nearest neighbors (KNN)](https://www.ultralytics.com/glossary/k-nearest-neighbors-knn) of the query vector.
 
-Metric In LanceDB, a Metric is the way to describe the distance between a pair of vectors. Currently, it supports the following metrics:
+In LanceDB, a metric describes the distance between a pair of vectors. It currently supports the following metrics:
 
 - L2
 - Cosine
-- Dot Explorer's similarity search uses L2 by default. You can run queries on tables directly, or use the lance format to build custom utilities to manage datasets. More details on available LanceDB table ops in the [docs](https://lancedb.github.io/lancedb/)
+- Dot
 
-![Raw-queries-table](https://github.com/ultralytics/docs/releases/download/0/raw-queries-table.avif)
+Explorer's similarity search uses L2 by default. You can run queries on tables directly, or use the lance format to build custom utilities to manage datasets. More details on available LanceDB table ops are in the [LanceDB docs](https://lancedb.github.io/lancedb/).
+
+![Explorer raw vector search results table](https://cdn.ul.run/i/5bcdb200f50f4ce74e201e7bcfc1711b.avif)
 
 ```python
 dummy_img_embedding = [i for i in range(256)]
@@ -193,7 +156,7 @@ pa_table = table.to_arrow()
 
 ### Work with Embeddings
 
-You can access the raw embedding from lancedb Table and analyse it. The image embeddings are stored in column `vector`
+You can access the raw embeddings from the LanceDB table and analyze them. The image embeddings are stored in the `vector` column:
 
 ```python
 import numpy as np
@@ -204,9 +167,9 @@ embeddings = np.array(embeddings)
 
 ### Scatterplot
 
-One of the preliminary steps in analysing embeddings is by plotting them in 2D space via dimensionality reduction. Let's try an example
+A common first step in analyzing embeddings is plotting them in 2D or 3D space via [dimensionality reduction](https://www.ultralytics.com/glossary/dimensionality-reduction). The example below uses PCA to project them into 3D:
 
-![Scatterplot Example](https://github.com/ultralytics/docs/releases/download/0/scatterplot-sql-queries.avif)
+![Explorer embeddings scatterplot visualization](https://cdn.ul.run/i/23d390fe194b73cfa19b0e3c11425999.avif)
 
 ```python
 import matplotlib.pyplot as plt
@@ -232,27 +195,27 @@ plt.show()
 
 ### Similarity Index
 
-Here's a simple example of an operation powered by the embeddings table. Explorer comes with a `similarity_index` operation-
+Here's a simple example of an operation powered by the embeddings table. Explorer comes with a `similarity_index` operation:
 
 - It tries to estimate how similar each data point is with the rest of the dataset.
-- It does that by counting how many image embeddings lie closer than max_dist to the current image in the generated embedding space, considering top_k similar images at a time.
+- It does that by counting how many image embeddings lie closer than `max_dist` to the current image in the generated embedding space, considering `top_k` similar images at a time.
 
-For a given dataset, model, `max_dist` & `top_k` the similarity index once generated will be reused. In case, your dataset has changed, or you simply need to regenerate the similarity index, you can pass `force=True`. Similar to vector and SQL search, this also comes with a util to directly plot it. Let's look
+For a given dataset, model, `max_dist` & `top_k` the similarity index once generated will be reused. If your dataset has changed, or you need to regenerate the similarity index, pass `force=True`. Like vector and SQL search, it also comes with a utility to plot the result directly.
 
 ```python
 sim_idx = exp.similarity_index(max_dist=0.2, top_k=0.01)
 exp.plot_similarity_index(max_dist=0.2, top_k=0.01)
 ```
 
-![Similarity Index](https://github.com/ultralytics/docs/releases/download/0/similarity-index.avif)
+![Dataset similarity index analysis](https://cdn.ul.run/i/c9a61579cf6ee742cc4f60b982292ca3.avif)
 
-at the plot first
+First, look at the plot:
 
 ```python
 exp.plot_similarity_index(max_dist=0.2, top_k=0.01)
 ```
 
-Now let's look at the output of the operation
+Then inspect the output of the operation:
 
 ```python
 sim_idx = exp.similarity_index(max_dist=0.2, top_k=0.01, force=False)
@@ -260,7 +223,7 @@ sim_idx = exp.similarity_index(max_dist=0.2, top_k=0.01, force=False)
 sim_idx
 ```
 
-Let's create a query to see what data points have similarity count of more than 30 and plot images similar to them.
+Next, query the data points with a similarity count above 30 and plot images similar to them:
 
 ```python
 import numpy as np
@@ -269,10 +232,24 @@ sim_count = np.array(sim_idx["count"])
 sim_idx["im_file"][sim_count > 30]
 ```
 
-You should see something like this
+You should see something like this:
 
-![similarity-index-image](https://github.com/ultralytics/docs/releases/download/0/similarity-index-image.avif)
+![Similarity index visualization for dataset analysis](https://cdn.ul.run/i/56bbf5100afb0339ff286f7c9db52ac1.avif)
 
 ```python
 exp.plot_similar(idx=[7146, 14035])  # Using avg embeddings of 2 images
 ```
+
+## FAQ
+
+### Is Ultralytics Explorer still available?
+
+Explorer was removed from the `ultralytics` package in version 8.3.12. To run the examples on this page, install the last release that includes it with `pip install "ultralytics[explorer]==8.3.11"`. Equivalent and expanded dataset exploration is built into [Ultralytics Platform](https://platform.ultralytics.com).
+
+### What can I do with the Explorer API on the VOC dataset?
+
+After building an embeddings table once with `create_embeddings_table()`, you can find visually similar images by index or by external image, filter the dataset with SQL `WHERE` clauses, ask natural-language questions with `ask_ai()`, and compute a [similarity index](#similarity-index) to spot near-duplicate images.
+
+### Where is the embeddings table stored?
+
+Explorer persists embeddings in a [LanceDB](https://lancedb.github.io/lancedb/) table on disk, so it is created once per dataset and model pair and reused across sessions. Access it directly through `exp.table` for raw vector queries, pre- and post-filters, and export to pandas or Arrow.

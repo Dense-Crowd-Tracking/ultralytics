@@ -8,13 +8,16 @@ updates:
   - package-ecosystem: pip
     directory: "/"
     schedule:
-      interval: weekly
+      interval: monthly
       time: "04:00"
     open-pull-requests-limit: 10
-    reviewers:
-      - glenn-jocher
     labels:
       - dependencies
+    ignore: # export-legacy-torch caps in pyproject.toml: raising one passes PR checks and breaks scheduled SlowTests
+      - dependency-name: nncf
+        versions: [">=3"]
+      - dependency-name: setuptools
+        versions: [">=81"]
 
   - package-ecosystem: github-actions
     directory: "/.github/workflows"
@@ -22,7 +25,5 @@ updates:
       interval: weekly
       time: "04:00"
     open-pull-requests-limit: 5
-    reviewers:
-      - glenn-jocher
     labels:
       - dependencies

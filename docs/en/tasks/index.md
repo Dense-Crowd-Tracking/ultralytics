@@ -1,78 +1,95 @@
 ---
+title: YOLO26 Computer Vision Tasks Overview
 comments: true
-description: Explore Ultralytics YOLO11 for detection, segmentation, classification, OBB, and pose estimation with high accuracy and speed. Learn how to apply each task.
-keywords: Ultralytics YOLO11, detection, segmentation, classification, oriented object detection, pose estimation, computer vision, AI framework
+description: "Ultralytics YOLO26 supports seven vision tasks: object detection, instance and semantic segmentation, depth estimation, classification, pose, and OBB."
+keywords: Ultralytics YOLO26, detection, segmentation, semantic segmentation, depth estimation, classification, pose estimation, oriented object detection, computer vision, AI framework
 ---
 
-# Computer Vision Tasks supported by Ultralytics YOLO11
+# Computer Vision Tasks Supported by Ultralytics YOLO26
 
-<img width="1024" src="https://github.com/ultralytics/docs/releases/download/0/ultralytics-yolov8-tasks-banner.avif" alt="Ultralytics YOLO supported computer vision tasks">
+<img width="1024" src="https://cdn.ul.run/i/c99d914c3958d0755b5a3d7204b6f24a.avif" alt="Ultralytics YOLO supported computer vision tasks">
 
-YOLO11 is an AI framework that supports multiple [computer vision](https://www.ultralytics.com/blog/everything-you-need-to-know-about-computer-vision-in-2025) **tasks**. The framework can be used to perform [detection](detect.md), [segmentation](segment.md), [obb](obb.md), [classification](classify.md), and [pose](pose.md) estimation. Each of these tasks has a different objective and use case.
+Ultralytics YOLO26 supports multiple [computer vision](https://www.ultralytics.com/glossary/computer-vision-cv) **tasks**: [detection](detect.md), [segmentation](segment.md), [semantic segmentation](semantic.md), [depth estimation](depth.md), [classification](classify.md), [pose](pose.md) estimation, and [OBB](obb.md). Each task has a different [objective and use case](https://academy.ultralytics.com/courses/computer-vision-foundations/vision-tasks), so you can address a range of computer vision problems with a single framework.
+
+For planned YOLO27 support, see the [YOLO27 preview](../models/yolo27.md#supported-tasks-and-modes). YOLO27 is coming soon and is not yet available; this guide uses released YOLO26 models.
 
 <p align="center">
   <br>
-  <iframe loading="lazy" width="720" height="405" src="https://www.youtube.com/embed/NAs-cfq9BDw"
+  <iframe loading="lazy" width="720" height="405" src="https://www.youtube.com/embed/3Z0_Fxhm030"
     title="YouTube video player" frameborder="0"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
     allowfullscreen>
   </iframe>
   <br>
-  <strong>Watch:</strong> Explore Ultralytics YOLO Tasks: <a href="https://www.ultralytics.com/blog/a-guide-to-deep-dive-into-object-detection-in-2025">Object Detection</a>, Segmentation, OBB, Tracking, and Pose Estimation.
+  <strong>Watch:</strong> Explore Ultralytics YOLO26 Tasks: Object Detection, Instance Segmentation, Semantic Segmentation, Depth Estimation, Classification, Pose Estimation, and OBB.
 </p>
 
-## [Detection](detect.md)
+## Detection
 
-Detection is the primary task supported by YOLO11. It involves detecting objects in an image or video frame and drawing bounding boxes around them. The detected objects are classified into different categories based on their features. YOLO11 can detect multiple objects in a single image or video frame with high [accuracy](https://www.ultralytics.com/glossary/accuracy) and speed.
+[Object detection](https://www.ultralytics.com/glossary/object-detection) is the primary task supported by YOLO26. It involves identifying objects in an image or video frame and drawing [bounding boxes](https://www.ultralytics.com/glossary/bounding-box) around them. The detected objects are classified into different categories based on their features. YOLO26 detects multiple objects in a single image or video frame quickly enough for real-time applications like [surveillance systems](https://www.ultralytics.com/blog/shattering-the-surveillance-status-quo-with-vision-ai) and [autonomous vehicles](https://www.ultralytics.com/solutions/computer-vision-in-automotive).
 
 [Detection Examples](detect.md){ .md-button }
 
-## [Image segmentation](segment.md)
+## Instance Segmentation
 
-Segmentation is a task that involves segmenting an image into different regions based on the content of the image. Each region is assigned a label based on its content. This task is useful in applications such as [image segmentation](https://www.ultralytics.com/glossary/image-segmentation) and medical imaging. YOLO11 uses a variant of the U-Net architecture to perform segmentation.
+[Instance segmentation](https://www.ultralytics.com/glossary/instance-segmentation) takes object detection further by producing pixel-level masks for each object. This precision is useful for applications such as [medical imaging](https://www.ultralytics.com/blog/ai-and-radiology-a-new-era-of-precision-and-efficiency), [agricultural analysis](https://www.ultralytics.com/blog/from-farm-to-table-how-ai-drives-innovation-in-agriculture), and [manufacturing quality control](https://www.ultralytics.com/blog/improving-manufacturing-with-computer-vision).
 
 [Segmentation Examples](segment.md){ .md-button }
 
-## [Classification](classify.md)
+## Semantic Segmentation
 
-Classification is a task that involves classifying an image into different categories. YOLO11 can be used to classify images based on their content. It uses a variant of the EfficientNet architecture to perform classification.
+[Semantic segmentation](https://www.ultralytics.com/glossary/semantic-segmentation) assigns a class label to every pixel in an image, producing a dense class map of the entire scene. Unlike instance segmentation, it does not distinguish between individual objects of the same class. This makes it well-suited for [autonomous driving](https://www.ultralytics.com/glossary/autonomous-vehicles), scene parsing, and land-cover mapping where understanding the full spatial layout matters more than identifying individual objects.
+
+[Semantic Segmentation Examples](semantic.md){ .md-button }
+
+## Depth Estimation
+
+Monocular [depth estimation](https://www.ultralytics.com/glossary/depth-estimation) predicts a per-pixel depth map in meters from a single RGB image. The output is a dense float map aligned to the input image, making it suitable for 3D scene reconstruction, robot navigation, and AR/VR applications where spatial layout must be inferred from a single camera.
+
+[Depth Estimation Examples](depth.md){ .md-button }
+
+## Classification
+
+[Image classification](https://www.ultralytics.com/glossary/image-classification) involves categorizing entire images based on their content. This task is useful for applications like product categorization in e-commerce, content moderation, and [wildlife monitoring](https://www.ultralytics.com/blog/monitoring-animal-behavior-using-ultralytics-yolov8).
 
 [Classification Examples](classify.md){ .md-button }
 
-## [Pose estimation](pose.md)
+## Pose Estimation
 
-Pose/keypoint detection is a task that involves detecting specific points in an image or video frame. These points are referred to as keypoints and are used to track movement or pose estimation. YOLO11 can detect keypoints in an image or video frame with high accuracy and speed.
+[Pose estimation](https://www.ultralytics.com/glossary/pose-estimation) detects specific [keypoints](https://www.ultralytics.com/glossary/keypoints) in images or video frames to track movements or estimate poses. These keypoints can represent human joints, facial features, or other significant points of interest. YOLO26 pose models detect keypoints in real time, which makes them useful for [fitness applications](https://www.ultralytics.com/blog/ai-in-our-day-to-day-health-and-fitness), [sports analytics](https://www.ultralytics.com/blog/exploring-the-applications-of-computer-vision-in-sports), and [human-computer interaction](https://www.ultralytics.com/blog/vision-ai-enables-touch-free-gesture-recognition-technology).
 
 [Pose Examples](pose.md){ .md-button }
 
-## [OBB](obb.md)
+## OBB
 
-Oriented object detection goes a step further than regular object detection with introducing an extra angle to locate objects more accurate in an image. YOLO11 can detect rotated objects in an image or video frame with high accuracy and speed.
+Oriented Bounding Box (OBB) detection enhances traditional object detection by adding an orientation angle to better locate rotated objects. This capability is particularly valuable for [aerial imagery analysis](https://www.ultralytics.com/blog/using-computer-vision-to-analyze-satellite-imagery), [document processing](https://www.ultralytics.com/blog/using-ultralytics-yolo11-for-smart-document-analysis), and [industrial applications](https://www.ultralytics.com/blog/yolo11-enhancing-efficiency-conveyor-automation) where objects appear at various angles. YOLO26 OBB models are pretrained on the DOTAv1 aerial imagery dataset.
 
-[Oriented Detection](obb.md){ .md-button }
+[OBB Examples](obb.md){ .md-button }
 
-## Conclusion
+## What's Next
 
-YOLO11 supports multiple tasks, including detection, segmentation, classification, oriented object detection and keypoints detection. Each of these tasks has different objectives and use cases. By understanding the differences between these tasks, you can choose the appropriate task for your computer vision application.
+Picked a task? Format your data for it with the [Datasets guide](../datasets/index.md), then [train on your own images](../modes/train.md).
 
 ## FAQ
 
-### What computer vision tasks can Ultralytics YOLO11 perform?
+### What computer vision tasks can Ultralytics YOLO26 perform?
 
-Ultralytics YOLO11 is a versatile AI framework capable of performing various computer vision tasks with high accuracy and speed. These tasks include:
+Ultralytics YOLO26 supports the following computer vision tasks:
 
 - **[Object Detection](detect.md):** Identifying and localizing objects in images or video frames by drawing bounding boxes around them.
-- **[Image segmentation](segment.md):** Segmenting images into different regions based on their content, useful for applications like medical imaging.
-- **[Classification](classify.md):** Categorizing entire images based on their content, leveraging variants of the EfficientNet architecture.
-- **[Pose estimation](pose.md):** Detecting specific keypoints in an image or video frame to track movements or poses.
+- **[Instance Segmentation](segment.md):** Producing a pixel-level mask for each detected object, useful for applications like medical imaging.
+- **[Semantic Segmentation](semantic.md):** Assigning a class label to every pixel in an image for dense scene understanding.
+- **[Depth Estimation](depth.md):** Predicting a per-pixel depth map in meters from a single RGB image.
+- **[Classification](classify.md):** Categorizing entire images based on their content.
+- **[Pose Estimation](pose.md):** Detecting specific keypoints in an image or video frame to track movements or poses.
 - **[Oriented Object Detection (OBB)](obb.md):** Detecting rotated objects with an added orientation angle for enhanced accuracy.
 
-### How do I use Ultralytics YOLO11 for object detection?
+### How do I use Ultralytics YOLO26 for object detection?
 
-To use Ultralytics YOLO11 for object detection, follow these steps:
+To use Ultralytics YOLO26 for object detection, follow these steps:
 
 1. Prepare your dataset in the appropriate format.
-2. Train the YOLO11 model using the detection task.
+2. Train the YOLO26 model using the detection task.
 3. Use the model to make predictions by feeding in new images or video frames.
 
 !!! example
@@ -82,8 +99,8 @@ To use Ultralytics YOLO11 for object detection, follow these steps:
         ```python
         from ultralytics import YOLO
 
-        # Load a pre-trained YOLO model (adjust model type as needed)
-        model = YOLO("yolo11n.pt")  # n, s, m, l, x versions available
+        # Load a pretrained YOLO model (adjust model type as needed)
+        model = YOLO("yolo26n.pt")  # n, s, m, l, x versions available
 
         # Perform object detection on an image
         results = model.predict(source="image.jpg")  # Can also use video, directory, URL, etc.
@@ -96,32 +113,32 @@ To use Ultralytics YOLO11 for object detection, follow these steps:
 
         ```bash
         # Run YOLO detection from the command line
-        yolo detect model=yolo11n.pt source="image.jpg"  # Adjust model and source as needed
+        yolo detect predict model=yolo26n.pt source="image.jpg" # Adjust model and source as needed
         ```
 
 For more detailed instructions, check out our [detection examples](detect.md).
 
-### What are the benefits of using YOLO11 for segmentation tasks?
+### What are the benefits of using YOLO26 for segmentation tasks?
 
-Using YOLO11 for segmentation tasks provides several advantages:
+Using YOLO26 for segmentation tasks provides several advantages:
 
-1. **High Accuracy:** The segmentation task leverages a variant of the U-Net architecture to achieve precise segmentation.
-2. **Speed:** YOLO11 is optimized for real-time applications, offering quick processing even for high-resolution images.
+1. **High Accuracy:** The segmentation task provides precise, pixel-level masks.
+2. **Speed:** YOLO26 is optimized for real-time applications, offering quick processing even for high-resolution images.
 3. **Multiple Applications:** It is ideal for medical imaging, autonomous driving, and other applications requiring detailed image segmentation.
 
-Learn more about the benefits and use cases of YOLO11 for segmentation in the [image segmentation section](segment.md).
+Learn more about the benefits and use cases of YOLO26 for segmentation in the [image segmentation section](segment.md).
 
-### Can Ultralytics YOLO11 handle pose estimation and keypoint detection?
+### Can Ultralytics YOLO26 handle pose estimation and keypoint detection?
 
-Yes, Ultralytics YOLO11 can effectively perform pose estimation and keypoint detection with high accuracy and speed. This feature is particularly useful for tracking movements in sports analytics, healthcare, and human-computer interaction applications. YOLO11 detects keypoints in an image or video frame, allowing for precise pose estimation.
+Yes. YOLO26 pose models detect keypoints, such as human joints, in images and video frames, and connect them into poses. This is useful for tracking movements in sports analytics, healthcare, and human-computer interaction applications.
 
 For more details and implementation tips, visit our [pose estimation examples](pose.md).
 
-### Why should I choose Ultralytics YOLO11 for oriented object detection (OBB)?
+### Why should I choose Ultralytics YOLO26 for oriented object detection (OBB)?
 
-Oriented Object Detection (OBB) with YOLO11 provides enhanced [precision](https://www.ultralytics.com/glossary/precision) by detecting objects with an additional angle parameter. This feature is beneficial for applications requiring accurate localization of rotated objects, such as aerial imagery analysis and warehouse automation.
+Oriented Object Detection (OBB) with YOLO26 predicts an additional angle parameter for each box, so rotated objects are localized more tightly than with axis-aligned boxes. This is beneficial for applications requiring accurate localization of rotated objects, such as aerial imagery analysis and warehouse automation.
 
-- **Increased Precision:** The angle component reduces false positives for rotated objects.
+- **Tighter Boxes:** Rotated boxes include less background, which helps separate densely packed or angled objects.
 - **Versatile Applications:** Useful for tasks in geospatial analysis, robotics, etc.
 
 Check out the [Oriented Object Detection section](obb.md) for more details and examples.

@@ -1,17 +1,29 @@
 # Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
 
+from __future__ import annotations
+
 from collections import abc
 from itertools import repeat
 from numbers import Number
-from typing import List
 
+import cv2
 import numpy as np
 
-from .ops import ltwh2xywh, ltwh2xyxy, resample_segments, xywh2ltwh, xywh2xyxy, xyxy2ltwh, xyxy2xywh
+from .ops import (
+    clip_boxes,
+    ltwh2xywh,
+    ltwh2xyxy,
+    resample_segments,
+    segment2box,
+    xywh2ltwh,
+    xywh2xyxy,
+    xyxy2ltwh,
+    xyxy2xywh,
+)
 
 
 def _ntuple(n):
-    """From PyTorch internals."""
+    """Create a function that converts input to n-tuple by repeating singleton values."""
 
     def parse(x):
         """Parse input to return n-tuple by repeating singleton values n times."""
@@ -32,23 +44,35 @@ __all__ = ("Bboxes", "Instances")  # tuple or list
 
 
 class Bboxes:
-    """
-    A class for handling bounding boxes.
+    """A class for handling bounding boxes in multiple formats.
 
-    The class supports various bounding box formats like 'xyxy', 'xywh', and 'ltwh'.
-    Bounding box data should be provided in numpy arrays.
+    The class supports various bounding box formats like 'xyxy', 'xywh', and 'ltwh' and provides methods for format
+    conversion, scaling, and area calculation. Bounding box data should be provided as numpy arrays.
 
     Attributes:
         bboxes (np.ndarray): The bounding boxes stored in a 2D numpy array with shape (N, 4).
         format (str): The format of the bounding boxes ('xyxy', 'xywh', or 'ltwh').
 
-    Note:
+    Methods:
+        convert: Convert bounding box format from one type to another.
+        areas: Calculate the area of bounding boxes.
+        mul: Multiply bounding box coordinates by scale factor(s).
+        add: Add offset to bounding box coordinates.
+        concatenate: Concatenate multiple Bboxes objects.
+
+    Examples:
+        Create bounding boxes in YOLO format
+        >>> bboxes = Bboxes(np.array([[100, 50, 150, 100]]), format="xywh")
+        >>> bboxes.convert("xyxy")
+        >>> print(bboxes.areas())
+        [15000]
+
+    Notes:
         This class does not handle normalization or denormalization of bounding boxes.
     """
 
-    def __init__(self, bboxes, format="xyxy") -> None:
-        """
-        Initialize the Bboxes class with bounding box data in a specified format.
+    def __init__(self, bboxes: np.ndarray, format: str = "xyxy") -> None:
+        """Initialize the Bboxes class with bounding box data in a specified format.
 
         Args:
             bboxes (np.ndarray): Array of bounding boxes with shape (N, 4) or (4,).
@@ -60,11 +84,9 @@ class Bboxes:
         assert bboxes.shape[1] == 4
         self.bboxes = bboxes
         self.format = format
-        # self.normalized = normalized
 
-    def convert(self, format):
-        """
-        Convert bounding box format from one type to another.
+    def convert(self, format: str) -> None:
+        """Convert bounding box format from one type to another.
 
         Args:
             format (str): Target format for conversion, one of 'xyxy', 'xywh', or 'ltwh'.
@@ -81,125 +103,103 @@ class Bboxes:
         self.bboxes = func(self.bboxes)
         self.format = format
 
-    def areas(self):
-        """Return box areas."""
+    def areas(self) -> np.ndarray:
+        """Calculate the area of bounding boxes."""
         return (
             (self.bboxes[:, 2] - self.bboxes[:, 0]) * (self.bboxes[:, 3] - self.bboxes[:, 1])  # format xyxy
             if self.format == "xyxy"
             else self.bboxes[:, 3] * self.bboxes[:, 2]  # format xywh or ltwh
         )
 
-    # def denormalize(self, w, h):
-    #    if not self.normalized:
-    #         return
-    #     assert (self.bboxes <= 1.0).all()
-    #     self.bboxes[:, 0::2] *= w
-    #     self.bboxes[:, 1::2] *= h
-    #     self.normalized = False
-    #
-    # def normalize(self, w, h):
-    #     if self.normalized:
-    #         return
-    #     assert (self.bboxes > 1.0).any()
-    #     self.bboxes[:, 0::2] /= w
-    #     self.bboxes[:, 1::2] /= h
-    #     self.normalized = True
-
-    def mul(self, scale):
-        """
-        Multiply bounding box coordinates by scale factor(s).
+    def mul(self, scale: float | tuple | list) -> None:
+        """Multiply bounding box coordinates by scale factor(s).
 
         Args:
-            scale (int | tuple | list): Scale factor(s) for four coordinates.
-                If int, the same scale is applied to all coordinates.
+            scale (int | float | tuple | list): Scale factor(s) for four coordinates. If a single number, the same scale
+                is applied to all coordinates.
         """
         if isinstance(scale, Number):
             scale = to_4tuple(scale)
         assert isinstance(scale, (tuple, list))
         assert len(scale) == 4
-        self.bboxes[:, 0] *= scale[0]
-        self.bboxes[:, 1] *= scale[1]
-        self.bboxes[:, 2] *= scale[2]
-        self.bboxes[:, 3] *= scale[3]
+        for i, value in enumerate(scale):
+            col = self.bboxes[:, i]
+            col *= value
 
-    def add(self, offset):
-        """
-        Add offset to bounding box coordinates.
+    def add(self, offset: float | tuple | list) -> None:
+        """Add offset to bounding box coordinates.
 
         Args:
-            offset (int | tuple | list): Offset(s) for four coordinates.
-                If int, the same offset is applied to all coordinates.
+            offset (int | float | tuple | list): Offset(s) for four coordinates. If a single number, the same offset is
+                applied to all coordinates.
         """
         if isinstance(offset, Number):
             offset = to_4tuple(offset)
         assert isinstance(offset, (tuple, list))
         assert len(offset) == 4
-        self.bboxes[:, 0] += offset[0]
-        self.bboxes[:, 1] += offset[1]
-        self.bboxes[:, 2] += offset[2]
-        self.bboxes[:, 3] += offset[3]
+        for i, value in enumerate(offset):
+            col = self.bboxes[:, i]
+            col += value
 
-    def __len__(self):
-        """Return the number of boxes."""
+    def __len__(self) -> int:
+        """Return the number of bounding boxes."""
         return len(self.bboxes)
 
     @classmethod
-    def concatenate(cls, boxes_list: List["Bboxes"], axis=0) -> "Bboxes":
-        """
-        Concatenate a list of Bboxes objects into a single Bboxes object.
+    def concatenate(cls, boxes_list: list[Bboxes], axis: int = 0) -> Bboxes:
+        """Concatenate a list of Bboxes objects into a single Bboxes object.
 
         Args:
-            boxes_list (List[Bboxes]): A list of Bboxes objects to concatenate.
+            boxes_list (list[Bboxes]): A list of Bboxes objects to concatenate.
             axis (int, optional): The axis along which to concatenate the bounding boxes.
 
         Returns:
-            (Bboxes): A new Bboxes object containing the concatenated bounding boxes.
+            (Bboxes): A new Bboxes object containing the concatenated bounding boxes, or the input object itself if the
+                list has a single element.
 
-        Note:
-            The input should be a list or tuple of Bboxes objects.
+        Notes:
+            The input should be a list or tuple of Bboxes objects sharing the same format, which the result keeps.
         """
         assert isinstance(boxes_list, (list, tuple))
         if not boxes_list:
-            return cls(np.empty(0))
+            return cls(np.empty((0, 4)))
         assert all(isinstance(box, Bboxes) for box in boxes_list)
 
         if len(boxes_list) == 1:
             return boxes_list[0]
-        return cls(np.concatenate([b.bboxes for b in boxes_list], axis=axis))
+        return cls(np.concatenate([b.bboxes for b in boxes_list], axis=axis), format=boxes_list[0].format)
 
-    def __getitem__(self, index) -> "Bboxes":
-        """
-        Retrieve a specific bounding box or a set of bounding boxes using indexing.
+    def __getitem__(self, index: int | np.ndarray | slice) -> Bboxes:
+        """Retrieve a specific bounding box or a set of bounding boxes using indexing.
 
         Args:
-            index (int | slice | np.ndarray): The index, slice, or boolean array to select
-                                              the desired bounding boxes.
+            index (int | slice | np.ndarray): The index, slice, or boolean array to select the desired bounding boxes.
 
         Returns:
             (Bboxes): A new Bboxes object containing the selected bounding boxes.
 
-        Raises:
-            AssertionError: If the indexed bounding boxes do not form a 2-dimensional matrix.
-
-        Note:
-            When using boolean indexing, make sure to provide a boolean array with the same
-            length as the number of bounding boxes.
+        Notes:
+            When using boolean indexing, make sure to provide a boolean array with the same length as the number of
+            bounding boxes.
         """
-        if isinstance(index, int):
-            return Bboxes(self.bboxes[index].reshape(1, -1))
         b = self.bboxes[index]
+        if b.ndim == 1:
+            b = b.reshape(1, -1)
         assert b.ndim == 2, f"Indexing on Bboxes with {index} failed to return a matrix!"
-        return Bboxes(b)
+        return Bboxes(b, format=self.format)
 
 
 class Instances:
-    """
-    Container for bounding boxes, segments, and keypoints of detected objects in an image.
+    """Container for bounding boxes, segments, and keypoints of detected objects in an image.
+
+    This class provides a unified interface for handling different types of object annotations including bounding boxes,
+    segmentation masks, and keypoints. It supports various operations like scaling, normalization, clipping, and format
+    conversion.
 
     Attributes:
         _bboxes (Bboxes): Internal object for handling bounding box operations.
-        keypoints (np.ndarray): Keypoints with shape (N, 17, 3) in format (x, y, visible).
-        normalized (bool): Flag indicating whether the bounding box coordinates are normalized.
+        keypoints (np.ndarray | None): Keypoints with shape (N, K, 3) in format (x, y, visible), e.g. K=17 for COCO.
+        normalized (bool): Flag indicating whether the coordinates are normalized.
         segments (np.ndarray): Segments array with shape (N, M, 2) after resampling.
 
     Methods:
@@ -216,32 +216,40 @@ class Instances:
         concatenate: Concatenate multiple Instances objects.
 
     Examples:
+        Create instances with bounding boxes and segments
         >>> instances = Instances(
         ...     bboxes=np.array([[10, 10, 30, 30], [20, 20, 40, 40]]),
-        ...     segments=[np.array([[5, 5], [10, 10]]), np.array([[15, 15], [20, 20]])],
-        ...     keypoints=np.array([[[5, 5, 1], [10, 10, 1]], [[15, 15, 1], [20, 20, 1]]]),
+        ...     segments=np.array([[[5, 5], [10, 10]], [[15, 15], [20, 20]]], dtype=np.float32),
+        ...     keypoints=np.array([[[5, 5, 1], [10, 10, 1]], [[15, 15, 1], [20, 20, 1]]], dtype=np.float32),
+        ...     bbox_format="xyxy",
+        ...     normalized=False,
         ... )
     """
 
-    def __init__(self, bboxes, segments=None, keypoints=None, bbox_format="xywh", normalized=True) -> None:
-        """
-        Initialize the object with bounding boxes, segments, and keypoints.
+    def __init__(
+        self,
+        bboxes: np.ndarray,
+        segments: np.ndarray | None = None,
+        keypoints: np.ndarray | None = None,
+        bbox_format: str = "xywh",
+        normalized: bool = True,
+    ) -> None:
+        """Initialize the Instances object with bounding boxes, segments, and keypoints.
 
         Args:
-            bboxes (np.ndarray): Bounding boxes, shape (N, 4).
-            segments (List | np.ndarray, optional): Segmentation masks.
-            keypoints (np.ndarray, optional): Keypoints, shape (N, 17, 3) in format (x, y, visible).
-            bbox_format (str, optional): Format of bboxes.
-            normalized (bool, optional): Whether the coordinates are normalized.
+            bboxes (np.ndarray): Bounding boxes with shape (N, 4).
+            segments (np.ndarray, optional): Segment polygons with shape (N, M, 2), where M is the number of points.
+            keypoints (np.ndarray, optional): Keypoints with shape (N, K, 3) in format (x, y, visible).
+            bbox_format (str): Format of bboxes, one of 'xyxy', 'xywh', or 'ltwh'.
+            normalized (bool): Whether the coordinates are normalized.
         """
         self._bboxes = Bboxes(bboxes=bboxes, format=bbox_format)
         self.keypoints = keypoints
         self.normalized = normalized
-        self.segments = segments
+        self.segments = segments if segments is not None else np.zeros((0, 0, 2), dtype=np.float32)
 
-    def convert_bbox(self, format):
-        """
-        Convert bounding box format.
+    def convert_bbox(self, format: str) -> None:
+        """Convert bounding box format.
 
         Args:
             format (str): Target format for conversion, one of 'xyxy', 'xywh', or 'ltwh'.
@@ -249,13 +257,12 @@ class Instances:
         self._bboxes.convert(format=format)
 
     @property
-    def bbox_areas(self):
-        """Calculate the area of bounding boxes."""
+    def bbox_areas(self) -> np.ndarray:
+        """Return the areas of the bounding boxes."""
         return self._bboxes.areas()
 
-    def scale(self, scale_w, scale_h, bbox_only=False):
-        """
-        Scale coordinates by given factors.
+    def scale(self, scale_w: float, scale_h: float, bbox_only: bool = False):
+        """Scale coordinates by given factors.
 
         Args:
             scale_w (float): Scale factor for width.
@@ -271,9 +278,8 @@ class Instances:
             self.keypoints[..., 0] *= scale_w
             self.keypoints[..., 1] *= scale_h
 
-    def denormalize(self, w, h):
-        """
-        Convert normalized coordinates to absolute coordinates.
+    def denormalize(self, w: int, h: int) -> None:
+        """Convert normalized coordinates to absolute coordinates.
 
         Args:
             w (int): Image width.
@@ -289,9 +295,8 @@ class Instances:
             self.keypoints[..., 1] *= h
         self.normalized = False
 
-    def normalize(self, w, h):
-        """
-        Convert absolute coordinates to normalized coordinates.
+    def normalize(self, w: int, h: int) -> None:
+        """Convert absolute coordinates to normalized coordinates.
 
         Args:
             w (int): Image width.
@@ -307,13 +312,12 @@ class Instances:
             self.keypoints[..., 1] /= h
         self.normalized = True
 
-    def add_padding(self, padw, padh):
-        """
-        Add padding to coordinates.
+    def add_padding(self, padw: int, padh: int) -> None:
+        """Add padding to coordinates.
 
         Args:
-            padw (int): Padding width.
-            padh (int): Padding height.
+            padw (int): Horizontal padding added to x coordinates.
+            padh (int): Vertical padding added to y coordinates.
         """
         assert not self.normalized, "you should add padding with absolute coordinates."
         self._bboxes.add(offset=(padw, padh, padw, padh))
@@ -323,20 +327,16 @@ class Instances:
             self.keypoints[..., 0] += padw
             self.keypoints[..., 1] += padh
 
-    def __getitem__(self, index) -> "Instances":
-        """
-        Retrieve a specific instance or a set of instances using indexing.
+    def __getitem__(self, index: int | np.ndarray | slice) -> Instances:
+        """Retrieve a specific instance or a set of instances using indexing.
 
         Args:
             index (int | slice | np.ndarray): The index, slice, or boolean array to select the desired instances.
 
         Returns:
             (Instances): A new Instances object containing the selected boxes, segments, and keypoints if present.
-
-        Note:
-            When using boolean indexing, make sure to provide a boolean array with the same
-            length as the number of instances.
         """
+        index = [index] if isinstance(index, (int, np.integer)) else index
         segments = self.segments[index] if len(self.segments) else self.segments
         keypoints = self.keypoints[index] if self.keypoints is not None else None
         bboxes = self.bboxes[index]
@@ -349,9 +349,8 @@ class Instances:
             normalized=self.normalized,
         )
 
-    def flipud(self, h):
-        """
-        Flip coordinates vertically.
+    def flipud(self, h: int) -> None:
+        """Flip coordinates vertically.
 
         Args:
             h (int): Image height.
@@ -361,15 +360,16 @@ class Instances:
             y2 = self.bboxes[:, 3].copy()
             self.bboxes[:, 1] = h - y2
             self.bboxes[:, 3] = h - y1
+        elif self._bboxes.format == "ltwh":
+            self.bboxes[:, 1] = h - self.bboxes[:, 1] - self.bboxes[:, 3]
         else:
             self.bboxes[:, 1] = h - self.bboxes[:, 1]
         self.segments[..., 1] = h - self.segments[..., 1]
         if self.keypoints is not None:
             self.keypoints[..., 1] = h - self.keypoints[..., 1]
 
-    def fliplr(self, w):
-        """
-        Flip coordinates horizontally.
+    def fliplr(self, w: int) -> None:
+        """Flip coordinates horizontally.
 
         Args:
             w (int): Image width.
@@ -379,35 +379,91 @@ class Instances:
             x2 = self.bboxes[:, 2].copy()
             self.bboxes[:, 0] = w - x2
             self.bboxes[:, 2] = w - x1
+        elif self._bboxes.format == "ltwh":
+            self.bboxes[:, 0] = w - self.bboxes[:, 0] - self.bboxes[:, 2]
         else:
             self.bboxes[:, 0] = w - self.bboxes[:, 0]
         self.segments[..., 0] = w - self.segments[..., 0]
         if self.keypoints is not None:
             self.keypoints[..., 0] = w - self.keypoints[..., 0]
 
-    def clip(self, w, h):
-        """
-        Clip coordinates to stay within image boundaries.
+    def clip(self, w: int, h: int, preserve_obb: bool = False) -> None:
+        """Clip coordinates to stay within image boundaries.
+
+        Keypoints outside the image get zero visibility before being clipped.
 
         Args:
             w (int): Image width.
             h (int): Image height.
+            preserve_obb (bool): Preserve oriented-box direction while clipping segments: each segment extending outside
+                the image is replaced by the rectangle, aligned with its original orientation, that bounds its visible
+                part, and its box by the axis-aligned bounds of that visible part.
         """
         ori_format = self._bboxes.format
         self.convert_bbox(format="xyxy")
-        self.bboxes[:, [0, 2]] = self.bboxes[:, [0, 2]].clip(0, w)
-        self.bboxes[:, [1, 3]] = self.bboxes[:, [1, 3]].clip(0, h)
+        if preserve_obb and len(self.segments):
+            segment_mins, segment_maxs = self.segments.min(1), self.segments.max(1)
+            inside = ((segment_mins >= 0) & (segment_maxs <= (w, h))).all(1)
+            if not inside.all():
+                canvas = np.array(((0, 0), (w, 0), (w, h), (0, h)), dtype=np.float32)
+                bboxes, segments = self.bboxes.copy(), self.segments.copy()
+                for i in np.flatnonzero(~inside):
+                    segment = self.segments[i]
+                    visible_area, visible = cv2.intersectConvexConvex(
+                        cv2.convexHull(segment.astype(np.float32)), canvas
+                    )
+                    if visible is None or visible_area <= 0:
+                        bboxes[i], segments[i] = 0, 0
+                        continue
+                    visible = visible.reshape(-1, 2)
+                    bboxes[i] = np.array((*visible.min(0), *visible.max(0)), dtype=segment.dtype)
+
+                    # Fit the visible polygon in the full box's coordinates so edge crops cannot change its angle.
+                    (_, _), (box_w, box_h), angle = cv2.minAreaRect(segment.astype(np.float32))
+                    if box_w < box_h:
+                        angle += 90
+                    angle = np.deg2rad(angle)
+                    cos, sin = np.cos(angle), np.sin(angle)
+                    basis = np.array(((cos, -sin), (sin, cos)), dtype=np.float32)
+                    aligned = visible @ basis
+                    (u1, v1), (u2, v2) = aligned.min(0), aligned.max(0)
+                    corners = np.array(((u2, v2), (u2, v1), (u1, v1), (u1, v2)), dtype=np.float32)
+                    segments[i] = resample_segments([corners @ basis.T], n=len(segment))[0]
+                self.update(bboxes, segments)
+        else:
+            clip_boxes(self.bboxes, (h, w))
+            self.segments[..., 0] = self.segments[..., 0].clip(0, w)
+            self.segments[..., 1] = self.segments[..., 1].clip(0, h)
         if ori_format != "xyxy":
             self.convert_bbox(format=ori_format)
-        self.segments[..., 0] = self.segments[..., 0].clip(0, w)
-        self.segments[..., 1] = self.segments[..., 1].clip(0, h)
         if self.keypoints is not None:
+            # Set out of bounds visibility to zero
+            self.keypoints[..., 2][
+                (self.keypoints[..., 0] < 0)
+                | (self.keypoints[..., 0] > w)
+                | (self.keypoints[..., 1] < 0)
+                | (self.keypoints[..., 1] > h)
+            ] = 0.0
             self.keypoints[..., 0] = self.keypoints[..., 0].clip(0, w)
             self.keypoints[..., 1] = self.keypoints[..., 1].clip(0, h)
 
-    def remove_zero_area_boxes(self):
-        """
-        Remove zero-area boxes, i.e. after clipping some boxes may have zero width or height.
+    def crop(self, window: tuple[int, int, int, int], preserve_obb: bool = False) -> np.ndarray:
+        """Crop pixel-space instances and return the mask retaining at least 10% of each original box area."""
+        x1, y1, x2, y2 = window
+        w, h = x2 - x1, y2 - y1
+        areas = self.bbox_areas.copy()
+        self.convert_bbox("xyxy")
+        self.add_padding(-x1, -y1)
+        if len(self.segments) and not preserve_obb:
+            outside = ((self.segments < 0) | (self.segments > (w, h))).any((1, 2))
+            for i in np.flatnonzero(outside):
+                self.bboxes[i] = box = segment2box(self.segments[i], w, h)
+                self.segments[i] = self.segments[i].clip(box[:2], box[2:])
+        self.clip(w, h, preserve_obb=preserve_obb)
+        return (self.bbox_areas > 0) & (self.bbox_areas >= areas * 0.1)
+
+    def remove_zero_area_boxes(self) -> np.ndarray:
+        """Remove zero-area boxes, i.e. after clipping some boxes may have zero width or height.
 
         Returns:
             (np.ndarray): Boolean array indicating which boxes were kept.
@@ -415,15 +471,14 @@ class Instances:
         good = self.bbox_areas > 0
         if not all(good):
             self._bboxes = self._bboxes[good]
-            if len(self.segments):
+            if self.segments is not None and len(self.segments):
                 self.segments = self.segments[good]
             if self.keypoints is not None:
                 self.keypoints = self.keypoints[good]
         return good
 
-    def update(self, bboxes, segments=None, keypoints=None):
-        """
-        Update instance variables.
+    def update(self, bboxes: np.ndarray, segments: np.ndarray | None = None, keypoints: np.ndarray | None = None):
+        """Update instance variables.
 
         Args:
             bboxes (np.ndarray): New bounding boxes.
@@ -436,31 +491,29 @@ class Instances:
         if keypoints is not None:
             self.keypoints = keypoints
 
-    def __len__(self):
-        """Return the length of the instance list."""
+    def __len__(self) -> int:
+        """Return the number of instances."""
         return len(self.bboxes)
 
     @classmethod
-    def concatenate(cls, instances_list: List["Instances"], axis=0) -> "Instances":
-        """
-        Concatenate a list of Instances objects into a single Instances object.
+    def concatenate(cls, instances_list: list[Instances], axis: int = 0) -> Instances:
+        """Concatenate a list of Instances objects into a single Instances object.
 
         Args:
-            instances_list (List[Instances]): A list of Instances objects to concatenate.
+            instances_list (list[Instances]): A list of Instances objects to concatenate.
             axis (int, optional): The axis along which the arrays will be concatenated.
 
         Returns:
-            (Instances): A new Instances object containing the concatenated bounding boxes,
-                       segments, and keypoints if present.
+            (Instances): A new Instances object containing the concatenated bounding boxes, segments, and keypoints if
+                present.
 
-        Note:
-            The `Instances` objects in the list should have the same properties, such as
-            the format of the bounding boxes, whether keypoints are present, and if the
-            coordinates are normalized.
+        Notes:
+            The `Instances` objects in the list should have the same properties, such as the format of the bounding
+            boxes, whether keypoints are present, and if the coordinates are normalized.
         """
         assert isinstance(instances_list, (list, tuple))
         if not instances_list:
-            return cls(np.empty(0))
+            return cls(np.empty((0, 4)))
         assert all(isinstance(instance, Instances) for instance in instances_list)
 
         if len(instances_list) == 1:
@@ -489,6 +542,19 @@ class Instances:
         return cls(cat_boxes, cat_segments, cat_keypoints, bbox_format, normalized)
 
     @property
-    def bboxes(self):
+    def bboxes(self) -> np.ndarray:
         """Return bounding boxes."""
         return self._bboxes.bboxes
+
+    def __repr__(self) -> str:
+        """Return a string representation of the Instances object."""
+        # Map private to public names and include direct attributes
+        attr_map = {"_bboxes": "bboxes"}
+        parts = []
+        for key, value in self.__dict__.items():
+            name = attr_map.get(key, key)
+            if name == "bboxes":
+                value = self.bboxes  # Use the property
+            if value is not None:
+                parts.append(f"{name}={value!r}")
+        return "Instances({})".format("\n".join(parts))

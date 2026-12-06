@@ -1,4 +1,5 @@
 ---
+title: Contributor License Agreement (CLA)
 description: Review the terms for contributing to Ultralytics projects. Learn about copyright, patent licenses, and moral rights for your contributions.
 keywords: Ultralytics, Contributor License Agreement, open source, contributions, copyright license, patent license, moral rights
 ---
@@ -9,7 +10,7 @@ Thank you for your interest in contributing to software projects managed by Ultr
 
 By accepting and agreeing to these terms and conditions You accept and agree to the following terms and conditions for Your past, present and future Contributions submitted to Ultralytics. Except for the license granted herein to Ultralytics and recipients of software distributed by Ultralytics, You reserve all right, title, and interest in and to Your Contributions.
 
-If you have any questions respecting this Agreement, please contact hello@ultralytics.com.
+If you have any questions regarding this Agreement, please contact hello@ultralytics.com.
 
 ## 1. Definitions
 
@@ -109,11 +110,11 @@ The Ultralytics CLA defines the terms under which you contribute to Ultralytics'
 
 ### Why do I need to agree to the Copyright License in the CLA?
 
-Agreeing to the Copyright License allows Ultralytics and its users to use, modify, distribute, and create derivative works from your contributions. This ensures that your contributions can be integrated into Ultralytics projects and shared with the community, fostering collaboration and software development.
+Agreeing to the Copyright License allows Ultralytics and its users to use, modify, distribute, and create derivative works from your contributions. This ensures that your contributions can be integrated into [Ultralytics projects](https://github.com/ultralytics) and shared with the community, fostering collaboration and software development.
 
 ### How does the Patent License benefit both contributors and Ultralytics?
 
-The Patent License grants Ultralytics the rights to use, make, and sell contributions covered by your patents. This is essential for product development and commercialization. In return, your patented innovations gain wider use and recognition, promoting innovation within the community.
+The Patent License grants Ultralytics the rights to use, make, and sell contributions covered by your patents. This is essential for product development and commercialization. In return, your patented innovations gain wider use and recognition, promoting innovation within the community. The patent license is similar to provisions found in other [open-source licenses](https://www.ultralytics.com/legal/agpl-3-0-software-license) like AGPL-3.0.
 
 ### What should I do if my contribution includes third-party content?
 
@@ -123,8 +124,6 @@ If your contribution includes third-party content, you must clearly mark it and 
 
 Ultralytics is not obligated to use or incorporate your contributions into any projects. The decision to use your contributions is entirely at Ultralytics' discretion, meaning that while your contributions are valuable, they may not always align with the project's current needs or directions.
 
----
+### Who do I contact with questions about the CLA?
 
-**Need More Help?**
-
-If you have any further questions or need clarification regarding the Contributor License Agreement, please contact us at hello@ultralytics.com.
+Email hello@ultralytics.com with any questions about the Contributor License Agreement. For guidance on the contribution process itself, see the [Contributing Guide](contributing.md).

@@ -1,13 +1,14 @@
 ---
+title: utils.torch_utils API Reference
 description: Explore valuable torch utilities from Ultralytics for optimized model performance, including device selection, model fusion, and inference optimization.
 keywords: Ultralytics, torch utils, model optimization, device selection, inference optimization, model fusion, CPU info, PyTorch tools
 ---
 
 # Reference for `ultralytics/utils/torch_utils.py`
 
-!!! note
+!!! success "Improvements"
 
-    This file is available at [https://github.com/ultralytics/ultralytics/blob/main/ultralytics/utils/torch_utils.py](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/utils/torch_utils.py). If you spot a problem please help fix it by [contributing](https://docs.ultralytics.com/help/contributing/) a [Pull Request](https://github.com/ultralytics/ultralytics/edit/main/ultralytics/utils/torch_utils.py) 🛠️. Thank you 🙏!
+    This page is sourced from [https://github.com/ultralytics/ultralytics/blob/main/ultralytics/utils/torch_utils.py](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/utils/torch_utils.py). Have an improvement or example to add? Open a [Pull Request](https://docs.ultralytics.com/help/contributing) — thank you! 🙏
 
 <br>
 
@@ -19,7 +20,7 @@ keywords: Ultralytics, torch utils, model optimization, device selection, infere
 
 <br><br><hr><br>
 
-## ::: ultralytics.utils.torch_utils.FXModel
+## ::: ultralytics.utils.torch_utils.get_torch_device_backend
 
 <br><br><hr><br>
 
@@ -43,6 +44,10 @@ keywords: Ultralytics, torch utils, model optimization, device selection, infere
 
 <br><br><hr><br>
 
+## ::: ultralytics.utils.torch_utils.parse_device
+
+<br><br><hr><br>
+
 ## ::: ultralytics.utils.torch_utils.select_device
 
 <br><br><hr><br>
@@ -56,6 +61,26 @@ keywords: Ultralytics, torch utils, model optimization, device selection, infere
 <br><br><hr><br>
 
 ## ::: ultralytics.utils.torch_utils.fuse_deconv_and_bn
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.torch_utils.prepare_qat
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.torch_utils.is_qat
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.torch_utils.qat_state
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.torch_utils.strip_qat
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.torch_utils.restore_qat
 
 <br><br><hr><br>
 
@@ -79,10 +104,6 @@ keywords: Ultralytics, torch utils, model optimization, device selection, infere
 
 <br><br><hr><br>
 
-## ::: ultralytics.utils.torch_utils.get_flops_with_torch_profiler
-
-<br><br><hr><br>
-
 ## ::: ultralytics.utils.torch_utils.initialize_weights
 
 <br><br><hr><br>
@@ -95,10 +116,6 @@ keywords: Ultralytics, torch utils, model optimization, device selection, infere
 
 <br><br><hr><br>
 
-## ::: ultralytics.utils.torch_utils.get_latest_opset
-
-<br><br><hr><br>
-
 ## ::: ultralytics.utils.torch_utils.intersect_dicts
 
 <br><br><hr><br>
@@ -107,7 +124,7 @@ keywords: Ultralytics, torch utils, model optimization, device selection, infere
 
 <br><br><hr><br>
 
-## ::: ultralytics.utils.torch_utils.de_parallel
+## ::: ultralytics.utils.torch_utils.unwrap_model
 
 <br><br><hr><br>
 
@@ -123,6 +140,10 @@ keywords: Ultralytics, torch utils, model optimization, device selection, infere
 
 <br><br><hr><br>
 
+## ::: ultralytics.utils.torch_utils.interpolate_bilinear
+
+<br><br><hr><br>
+
 ## ::: ultralytics.utils.torch_utils.strip_optimizer
 
 <br><br><hr><br>
@@ -135,6 +156,10 @@ keywords: Ultralytics, torch utils, model optimization, device selection, infere
 
 <br><br><hr><br>
 
-## ::: ultralytics.utils.torch_utils.profile
+## ::: ultralytics.utils.torch_utils.profile_ops
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.torch_utils.attempt_compile
 
 <br><br>

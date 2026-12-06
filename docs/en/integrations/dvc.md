@@ -1,26 +1,27 @@
 ---
+title: YOLO26 Experiment Tracking with DVCLive
 comments: true
-description: Unlock seamless YOLO11 tracking with DVCLive. Discover how to log, visualize, and analyze experiments for optimized ML model performance.
-keywords: YOLO11, DVCLive, experiment tracking, machine learning, model training, data visualization, Git integration
+description: Track Ultralytics YOLO26 experiments with DVCLive. Log metrics, plots, and models automatically, then compare runs with DVC plots and Plotly.
+keywords: YOLO26, DVCLive, experiment tracking, machine learning, model training, data visualization, Git integration
 ---
 
-# Advanced YOLO11 Experiment Tracking with DVCLive
+# Advanced YOLO26 Experiment Tracking with DVCLive
 
-Experiment tracking in [machine learning](https://www.ultralytics.com/glossary/machine-learning-ml) is critical to model development and evaluation. It involves recording and analyzing various parameters, metrics, and outcomes from numerous training runs. This process is essential for understanding model performance and making data-driven decisions to refine and optimize models.
+[Experiment tracking](https://www.ultralytics.com/glossary/experiment-tracking) in [machine learning](https://www.ultralytics.com/glossary/machine-learning-ml) is critical to model development and evaluation. It involves recording and analyzing various parameters, metrics, and outcomes from numerous training runs. This process is essential for understanding model performance and making data-driven decisions to refine and optimize models.
 
-Integrating DVCLive with [Ultralytics YOLO11](https://www.ultralytics.com/) transforms the way experiments are tracked and managed. This integration offers a seamless solution for automatically logging key experiment details, comparing results across different runs, and visualizing data for in-depth analysis. In this guide, we'll understand how DVCLive can be used to streamline the process.
+Integrating DVCLive with [Ultralytics YOLO26](../models/yolo26.md) automatically logs key experiment details, compares results across runs, and visualizes data for in-depth analysis. This guide shows how to set up and use the integration.
 
 ## DVCLive
 
 <p align="center">
-  <img width="640" src="https://github.com/ultralytics/docs/releases/download/0/dvclive-overview.avif" alt="DVCLive Overview">
+  <img width="640" src="https://cdn.ul.run/i/51f227a2cf9c3008135aa0c7cfeaec95.avif" alt="DVCLive experiment tracking integration">
 </p>
 
-[DVCLive](https://dvc.org/doc/dvclive), developed by DVC, is an innovative open-source tool for experiment tracking in machine learning. Integrating seamlessly with Git and DVC, it automates the logging of crucial experiment data like model parameters and training metrics. Designed for simplicity, DVCLive enables effortless comparison and analysis of multiple runs, enhancing the efficiency of machine learning projects with intuitive [data visualization](https://www.ultralytics.com/glossary/data-visualization) and analysis tools.
+[DVCLive](https://doc.dvc.org/dvclive), developed by DVC, is an open-source tool for experiment tracking in machine learning. It works with Git and DVC to [automate the logging of experiment data](https://www.ultralytics.com/blog/experiment-tracking-with-ultralytics-yolo11-and-dvc) like model parameters and training metrics, and makes it easy to compare and analyze multiple runs with [data visualization](https://www.ultralytics.com/glossary/data-visualization) and analysis tools.
 
-## YOLO11 Training with DVCLive
+## YOLO26 Training with DVCLive
 
-YOLO11 training sessions can be effectively monitored with DVCLive. Additionally, DVC provides integral features for visualizing these experiments, including the generation of a report that enables the comparison of metric plots across all tracked experiments, offering a comprehensive view of the training process.
+YOLO26 training sessions can be monitored with DVCLive. DVC also provides tools for visualizing these experiments, including a report that compares metric plots across all tracked experiments.
 
 ## Installation
 
@@ -31,15 +32,15 @@ To install the required packages, run:
     === "CLI"
 
         ```bash
-        # Install the required packages for YOLO11 and DVCLive
+        # Install the required packages for YOLO26 and DVCLive
         pip install ultralytics dvclive
         ```
 
-For detailed instructions and best practices related to the installation process, be sure to check our [YOLO11 Installation guide](../quickstart.md). While installing the required packages for YOLO11, if you encounter any difficulties, consult our [Common Issues guide](../guides/yolo-common-issues.md) for solutions and tips.
+For detailed instructions and best practices related to the installation process, be sure to check our [YOLO26 Installation guide](../quickstart.md). While installing the required packages for YOLO26, if you encounter any difficulties, consult our [Common Issues guide](../guides/yolo-common-issues.md) for solutions and tips.
 
 ## Configuring DVCLive
 
-Once you have installed the necessary packages, the next step is to set up and configure your environment with the necessary credentials. This setup ensures a smooth integration of DVCLive into your existing workflow.
+Once you have installed the necessary packages, set up your project environment so DVCLive can record experiments alongside your code.
 
 Begin by initializing a Git repository, as Git plays a crucial role in version control for both your code and DVCLive configurations.
 
@@ -52,41 +53,39 @@ Begin by initializing a Git repository, as Git plays a crucial role in version c
         git init -q
 
         # Configure Git with your details
-        git config --local user.email "you@example.com"
+        git config --local user.email "your-email"
         git config --local user.name "Your Name"
 
-        # Initialize DVCLive in your project
+        # Initialize DVC in your project
         dvc init -q
 
-        # Commit the DVCLive setup to your Git repository
+        # Commit the DVC setup to your Git repository
         git commit -m "DVC init"
         ```
 
-In these commands, ensure to replace "you@example.com" with the email address associated with your Git account, and "Your Name" with your Git account username.
+In these commands, ensure you replace `your-email` with the email address associated with your Git account, and "Your Name" with your Git account username.
 
 ## Usage
 
-Before diving into the usage instructions, be sure to check out the range of [YOLO11 models offered by Ultralytics](../models/index.md). This will help you choose the most appropriate model for your project requirements.
+### Training YOLO26 Models with DVCLive
 
-### Training YOLO11 Models with DVCLive
-
-Start by running your YOLO11 training sessions. You can use different model configurations and training parameters to suit your project needs. For instance:
+Start by running your YOLO26 training sessions. You can use different model configurations and training parameters to suit your project needs. For instance:
 
 ```bash
-# Example training commands for YOLO11 with varying configurations
-yolo train model=yolo11n.pt data=coco8.yaml epochs=5 imgsz=512
-yolo train model=yolo11n.pt data=coco8.yaml epochs=5 imgsz=640
+# Example training commands for YOLO26 with varying configurations
+yolo train model=yolo26n.pt data=coco8.yaml epochs=5 imgsz=512
+yolo train model=yolo26n.pt data=coco8.yaml epochs=5 imgsz=640
 ```
 
-Adjust the model, data, [epochs](https://www.ultralytics.com/glossary/epoch), and imgsz parameters according to your specific requirements. For a detailed understanding of the model training process and best practices, refer to our [YOLO11 Model Training guide](../modes/train.md).
+Adjust the model, data, [epochs](https://www.ultralytics.com/glossary/epoch), and imgsz parameters according to your specific requirements. For a detailed understanding of the model training process and best practices, refer to our [YOLO26 Model Training guide](../modes/train.md).
 
 ### Monitoring Experiments with DVCLive
 
-DVCLive enhances the training process by enabling the tracking and visualization of key metrics. When installed, Ultralytics YOLO11 automatically integrates with DVCLive for experiment tracking, which you can later analyze for performance insights. For a comprehensive understanding of the specific performance metrics used during training, be sure to explore [our detailed guide on performance metrics](../guides/yolo-performance-metrics.md).
+DVCLive enhances the training process by enabling the tracking and visualization of key metrics. Once DVCLive is installed, its callback is enabled by default. It logs the training arguments, per-epoch losses, validation metrics and learning rates, the training and validation plots, a confusion matrix, and `best.pt` as a model artifact. Run `yolo settings dvc=False` to disable the integration. For a comprehensive understanding of the specific performance metrics used during training, be sure to explore [our detailed guide on performance metrics](../guides/yolo-performance-metrics.md).
 
 ### Analyzing Results
 
-After your YOLO11 training sessions are complete, you can leverage DVCLive's powerful visualization tools for in-depth analysis of the results. DVCLive's integration ensures that all training metrics are systematically logged, facilitating a comprehensive evaluation of your model's performance.
+After your YOLO26 training sessions are complete, you can use DVCLive's visualization tools to analyze the results. Because the integration logs all training metrics, you can evaluate your model's performance across runs.
 
 To start the analysis, you can extract the experiment data using DVC's API and process it with Pandas for easier handling and visualization:
 
@@ -108,7 +107,7 @@ df.reset_index(drop=True, inplace=True)
 print(df)
 ```
 
-The output of the code snippet above provides a clear tabular view of the different experiments conducted with YOLO11 models. Each row represents a different training run, detailing the experiment's name, the number of epochs, image size (imgsz), the specific model used, and the mAP50-95(B) metric. This metric is crucial for evaluating the model's [accuracy](https://www.ultralytics.com/glossary/accuracy), with higher values indicating better performance.
+The output of the code snippet above provides a clear tabular view of the different experiments conducted with YOLO26 models. Each row represents a different training run, detailing the experiment's name, the number of epochs, image size (imgsz), the specific model used, and the [mAP<sub>50-95</sub>(B)](https://www.ultralytics.com/glossary/mean-average-precision-map) metric. This metric is crucial for evaluating the model's [accuracy](https://www.ultralytics.com/glossary/accuracy), with higher values indicating better performance.
 
 #### Visualizing Results with Plotly
 
@@ -124,7 +123,7 @@ fig = parallel_coordinates(df, columns, color="metrics.mAP50-95(B)")
 fig.show()
 ```
 
-The output of the code snippet above generates a plot that will visually represent the relationships between epochs, image size, model type, and their corresponding mAP50-95(B) scores, enabling you to spot trends and patterns in your experiment data.
+The output of the code snippet above generates a plot that will visually represent the relationships between epochs, image size, model type, and their corresponding mAP<sub>50-95</sub>(B) scores, enabling you to spot trends and patterns in your experiment data.
 
 #### Generating Comparative Visualizations with DVC
 
@@ -138,7 +137,7 @@ dvc plots diff $(dvc exp list --names-only)
 After executing this command, DVC generates plots comparing the metrics across different experiments, which are saved as HTML files. Below is an example image illustrating typical plots generated by this process. The image showcases various graphs, including those representing mAP, [recall](https://www.ultralytics.com/glossary/recall), [precision](https://www.ultralytics.com/glossary/precision), loss values, and more, providing a visual overview of key performance metrics:
 
 <p align="center">
-  <img width="640" src="https://github.com/ultralytics/docs/releases/download/0/dvclive-comparative-plots.avif" alt="DVCLive Plots">
+  <img width="640" src="https://cdn.ul.run/i/06bdca7444b703423cc9511506ea38b2.avif" alt="DVCLive training metrics comparison plots">
 </p>
 
 ### Displaying DVC Plots
@@ -164,17 +163,15 @@ Based on your analysis, iterate on your experiments. Adjust model configurations
 
 ## Summary
 
-This guide has led you through the process of integrating DVCLive with Ultralytics' YOLO11. You have learned how to harness the power of DVCLive for detailed experiment monitoring, effective visualization, and insightful analysis in your machine learning endeavors.
+This guide has led you through integrating DVCLive with Ultralytics YOLO26, from setup to experiment monitoring, visualization, and analysis.
 
-For further details on usage, visit [DVCLive's official documentation](https://dvc.org/doc/dvclive/ml-frameworks/yolo).
-
-Additionally, explore more integrations and capabilities of Ultralytics by visiting the [Ultralytics integration guide page](../integrations/index.md), which is a collection of great resources and insights.
+For further details on usage, visit [DVCLive's official documentation](https://doc.dvc.org/dvclive/ml-frameworks/yolo).
 
 ## FAQ
 
-### How do I integrate DVCLive with Ultralytics YOLO11 for experiment tracking?
+### How do I integrate DVCLive with Ultralytics YOLO26 for experiment tracking?
 
-Integrating DVCLive with Ultralytics YOLO11 is straightforward. Start by installing the necessary packages:
+Integrating DVCLive with Ultralytics YOLO26 is straightforward. Start by installing the necessary packages:
 
 !!! example "Installation"
 
@@ -192,27 +189,27 @@ Next, initialize a Git repository and configure DVCLive in your project:
 
         ```bash
         git init -q
-        git config --local user.email "you@example.com"
+        git config --local user.email "your-email"
         git config --local user.name "Your Name"
         dvc init -q
         git commit -m "DVC init"
         ```
 
-Follow our [YOLO11 Installation guide](../quickstart.md) for detailed setup instructions.
+Follow our [YOLO26 Installation guide](../quickstart.md) for detailed setup instructions.
 
-### Why should I use DVCLive for tracking YOLO11 experiments?
+### Why should I use DVCLive for tracking YOLO26 experiments?
 
-Using DVCLive with YOLO11 provides several advantages, such as:
+Using DVCLive with YOLO26 provides several advantages, such as:
 
 - **Automated Logging**: DVCLive automatically records key experiment details like model parameters and metrics.
 - **Easy Comparison**: Facilitates comparison of results across different runs.
-- **Visualization Tools**: Leverages DVCLive's robust data visualization capabilities for in-depth analysis.
+- **Visualization Tools**: Uses DVCLive's data visualization capabilities for in-depth analysis.
 
-For further details, refer to our guide on [YOLO11 Model Training](../modes/train.md) and [YOLO Performance Metrics](../guides/yolo-performance-metrics.md) to maximize your experiment tracking efficiency.
+For further details, refer to our guide on [YOLO26 Model Training](../modes/train.md) and [YOLO Performance Metrics](../guides/yolo-performance-metrics.md) to maximize your experiment tracking efficiency.
 
-### How can DVCLive improve my results analysis for YOLO11 training sessions?
+### How can DVCLive improve my results analysis for YOLO26 training sessions?
 
-After completing your YOLO11 training sessions, DVCLive helps in visualizing and analyzing the results effectively. Example code for loading and displaying experiment data:
+After completing your YOLO26 training sessions, DVCLive helps in visualizing and analyzing the results effectively. Example code for loading and displaying experiment data:
 
 ```python
 import dvc.api
@@ -241,22 +238,22 @@ fig = parallel_coordinates(df, columns, color="metrics.mAP50-95(B)")
 fig.show()
 ```
 
-Refer to our guide on [YOLO11 Training with DVCLive](#yolo11-training-with-dvclive) for more examples and best practices.
+Refer to our guide on [YOLO26 Training with DVCLive](#yolo26-training-with-dvclive) for more examples and best practices.
 
-### What are the steps to configure my environment for DVCLive and YOLO11 integration?
+### What are the steps to configure my environment for DVCLive and YOLO26 integration?
 
-To configure your environment for a smooth integration of DVCLive and YOLO11, follow these steps:
+To configure your environment for a smooth integration of DVCLive and YOLO26, follow these steps:
 
 1. **Install Required Packages**: Use `pip install ultralytics dvclive`.
 2. **Initialize Git Repository**: Run `git init -q`.
-3. **Setup DVCLive**: Execute `dvc init -q`.
+3. **Initialize DVC**: Execute `dvc init -q`.
 4. **Commit to Git**: Use `git commit -m "DVC init"`.
 
-These steps ensure proper version control and setup for experiment tracking. For in-depth configuration details, visit our [Configuration guide](../quickstart.md).
+These steps ensure proper version control and setup for experiment tracking.
 
-### How do I visualize YOLO11 experiment results using DVCLive?
+### How do I visualize YOLO26 experiment results using DVCLive?
 
-DVCLive offers powerful tools to visualize the results of YOLO11 experiments. Here's how you can generate comparative plots:
+DVCLive offers tools to visualize the results of YOLO26 experiments. Here's how you can generate comparative plots:
 
 !!! example "Generate Comparative Plots"
 
@@ -275,4 +272,4 @@ from IPython.display import HTML
 HTML(filename="./dvc_plots/index.html")
 ```
 
-These visualizations help identify trends and optimize model performance. Check our detailed guides on [YOLO11 Experiment Analysis](#analyzing-results) for comprehensive steps and examples.
+These visualizations help identify trends and optimize model performance.

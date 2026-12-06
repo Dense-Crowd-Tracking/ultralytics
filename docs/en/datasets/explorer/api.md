@@ -1,19 +1,18 @@
 ---
 comments: true
-description: Explore the Ultralytics Explorer API for dataset exploration with SQL queries, vector similarity search, and semantic search. Learn installation and usage tips.
-keywords: Ultralytics, Explorer API, dataset exploration, SQL queries, similarity search, semantic search, Python API, LanceDB, embeddings, data analysis
+description: Use the Ultralytics Explorer API to explore datasets with SQL queries, vector similarity search, semantic search, and natural language queries in ultralytics 8.3.11.
+keywords: Ultralytics, Explorer API, dataset exploration, SQL queries, similarity search, semantic search, Python API, embeddings, data analysis
 ---
 
 # Ultralytics Explorer API
 
 !!! warning "Community Note ⚠️"
 
-    As of **`ultralytics>=8.3.10`**, Ultralytics explorer support has been deprecated. But don't worry! You can now access similar and even enhanced functionality through [Ultralytics HUB](https://hub.ultralytics.com/), our intuitive no-code platform designed to streamline your workflow. With Ultralytics HUB, you can continue exploring, visualizing, and managing your data effortlessly, all without writing a single line of code. Make sure to check it out and take advantage of its powerful features!🚀
+    As of **`ultralytics>=8.3.12`**, Ultralytics Explorer has been removed. To use Explorer, install `pip install ultralytics==8.3.11`. Similar (and expanded) dataset exploration features are available in [Ultralytics Platform](https://platform.ultralytics.com).
 
 ## Introduction
 
-<a href="https://colab.research.google.com/github/ultralytics/ultralytics/blob/main/docs/en/datasets/explorer/explorer.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a>
-The Explorer API is a Python API for exploring your datasets. It supports filtering and searching your dataset using SQL queries, vector similarity search and semantic search.
+The Explorer API is a Python API for exploring your datasets. It supports filtering and searching your dataset using SQL queries, vector similarity search, and [semantic search](https://www.ultralytics.com/glossary/semantic-search).
 
 <p align="center">
   <br>
@@ -28,10 +27,10 @@ The Explorer API is a Python API for exploring your datasets. It supports filter
 
 ## Installation
 
-Explorer depends on external libraries for some of its functionality. These are automatically installed on usage. To manually install these dependencies, use the following command:
+Explorer depends on external libraries for some of its functionality. These are automatically installed when you use Explorer. To manually install these dependencies, use the following command:
 
 ```bash
-pip install ultralytics[explorer]
+pip install "ultralytics[explorer]==8.3.11"
 ```
 
 ## Usage
@@ -46,30 +45,30 @@ explorer = Explorer(data="coco128.yaml", model="yolo11n.pt")
 explorer.create_embeddings_table()
 
 # Search for similar images to a given image/images
-dataframe = explorer.get_similar(img="path/to/image.jpg")
+df = explorer.get_similar(img="path/to/image.jpg")
 
 # Or search for similar images to a given index/indices
-dataframe = explorer.get_similar(idx=0)
+df = explorer.get_similar(idx=0)
 ```
 
 !!! note
 
     [Embeddings](https://www.ultralytics.com/glossary/embeddings) table for a given dataset and model pair is only created once and reused. These use [LanceDB](https://lancedb.github.io/lancedb/) under the hood, which scales on-disk, so you can create and reuse embeddings for large datasets like COCO without running out of memory.
 
-In case you want to force update the embeddings table, you can pass `force=True` to `create_embeddings_table` method.
+To force an update of the embeddings table, pass `force=True` to the `create_embeddings_table` method.
 
-You can directly access the LanceDB table object to perform advanced analysis. Learn more about it in the [Working with Embeddings Table section](#4-working-with-embeddings-table)
+You can directly access the LanceDB table object to perform advanced analysis. Learn more about it in the [Working with Embeddings Table section](#4-working-with-embeddings-table).
 
 ## 1. Similarity Search
 
-Similarity search is a technique for finding similar images to a given image. It is based on the idea that similar images will have similar embeddings. Once the embeddings table is built, you can get run semantic search in any of the following ways:
+Similarity search, also known as [vector search](https://www.ultralytics.com/glossary/vector-search), is a technique for finding images similar to a given image. It is based on the idea that similar images will have similar embeddings. Once the embeddings table is built, you can run similarity search in any of the following ways:
 
 - On a given index or list of indices in the dataset: `exp.get_similar(idx=[1,10], limit=10)`
 - On any image or list of images not in the dataset: `exp.get_similar(img=["path/to/img1", "path/to/img2"], limit=10)`
 
 In case of multiple inputs, the aggregate of their embeddings is used.
 
-You get a pandas dataframe with the `limit` number of most similar data points to the input, along with their distance in the embedding space. You can use this dataset to perform further filtering
+You get a pandas DataFrame with the `limit` number of most similar data points to the input, along with their distance in the embedding space. You can use this dataset to perform further filtering.
 
 !!! example "Semantic Search"
 
@@ -85,7 +84,7 @@ You get a pandas dataframe with the `limit` number of most similar data points t
         similar = exp.get_similar(img="https://ultralytics.com/images/bus.jpg", limit=10)
         print(similar.head())
 
-        # Search using multiple indices
+        # Search using multiple images
         similar = exp.get_similar(
             img=["https://ultralytics.com/images/bus.jpg", "https://ultralytics.com/images/bus.jpg"],
             limit=10,
@@ -144,14 +143,15 @@ You can also plot the similar images using the `plot_similar` method. This metho
 
 ## 2. Ask AI (Natural Language Querying)
 
-This allows you to write how you want to filter your dataset using natural language. You don't have to be proficient in writing SQL queries. Our AI powered query generator will automatically do that under the hood. For example - you can say - "show me 100 images with exactly one person and 2 dogs. There can be other objects too" and it'll internally generate the query and show you those results.
-Note: This works using LLMs under the hood so the results are probabilistic and might get things wrong sometimes
+This feature lets you filter your dataset using natural language, without writing SQL. The AI-powered query generator converts your prompt into a query and returns matching results. For example, you can ask: "show me 100 images with exactly one person and 2 dogs. There can be other objects too" and it will generate the query and show you those results.
+Note: This feature uses [LLMs](https://www.ultralytics.com/glossary/large-language-model-llm), so results are probabilistic and may be inaccurate.
 
 !!! example "Ask AI"
 
     ```python
-    from ultralytics import Explorer
     from ultralytics.data.explorer import plot_query_result
+
+    from ultralytics import Explorer
 
     # create an Explorer object
     exp = Explorer(data="coco128.yaml", model="yolo11n.pt")
@@ -167,7 +167,7 @@ Note: This works using LLMs under the hood so the results are probabilistic and 
 
 ## 3. SQL Querying
 
-You can run SQL queries on your dataset using the `sql_query` method. This method takes a SQL query as input and returns a pandas dataframe with the results.
+You can run SQL queries on your dataset using the `sql_query` method. This method takes a SQL query as input and returns a pandas DataFrame with the results.
 
 !!! example "SQL Query"
 
@@ -201,7 +201,7 @@ You can also plot the results of a SQL query using the `plot_sql_query` method. 
 
 ## 4. Working with Embeddings Table
 
-You can also work with the embeddings table directly. Once the embeddings table is created, you can access it using the `Explorer.table`
+You can also work with the embeddings table directly. Once the embeddings table is created, you can access it using `Explorer.table`.
 
 !!! tip
 
@@ -256,8 +256,6 @@ When using large datasets, you can also create a dedicated vector index for fast
 table.create_index(num_partitions=..., num_sub_vectors=...)
 ```
 
-Find more details on the type vector indices available and parameters [here](https://lancedb.github.io/lancedb/ann_indexes/#types-of-index) In the future, we will add support for creating vector indices directly from Explorer API.
-
 ## 5. Embeddings Applications
 
 You can use the embeddings table to perform a variety of exploratory analysis. Here are some examples:
@@ -269,7 +267,7 @@ Explorer comes with a `similarity_index` operation:
 - It tries to estimate how similar each data point is with the rest of the dataset.
 - It does that by counting how many image embeddings lie closer than `max_dist` to the current image in the generated embedding space, considering `top_k` similar images at a time.
 
-It returns a pandas dataframe with the following columns:
+It returns a pandas DataFrame with the following columns:
 
 - `idx`: Index of the image in the dataset
 - `im_file`: Path to the image file
@@ -278,7 +276,7 @@ It returns a pandas dataframe with the following columns:
 
 !!! tip
 
-    For a given dataset, model, `max_dist` & `top_k` the similarity index once generated will be reused. In case, your dataset has changed, or you simply need to regenerate the similarity index, you can pass `force=True`.
+    For a given dataset, model, `max_dist` & `top_k` the similarity index once generated will be reused. If your dataset has changed, or you need to regenerate the similarity index, pass `force=True`.
 
 !!! example "Similarity Index"
 
@@ -291,7 +289,7 @@ It returns a pandas dataframe with the following columns:
     sim_idx = exp.similarity_index()
     ```
 
-You can use similarity index to build custom conditions to filter out the dataset. For example, you can filter out images that are not similar to any other image in the dataset using the following code:
+You can use the similarity index to build custom conditions for filtering the dataset. For example, the following code lists images that have more than 30 similar images in the dataset, which are good candidates for near-duplicate removal:
 
 ```python
 import numpy as np
@@ -302,7 +300,7 @@ sim_idx["im_file"][sim_count > 30]
 
 ### Visualize Embedding Space
 
-You can also visualize the embedding space using the plotting tool of your choice. For example here is a simple example using matplotlib:
+You can also visualize the embedding space using the plotting tool of your choice. Here is a simple example that reduces the embeddings with [PCA](https://www.ultralytics.com/glossary/principal-component-analysis-pca) and plots them with Matplotlib:
 
 ```python
 import matplotlib.pyplot as plt
@@ -326,31 +324,24 @@ ax.set_zlabel("Component 3")
 plt.show()
 ```
 
-Start creating your own CV dataset exploration reports using the Explorer API. For inspiration, check out the
+Start creating your own CV dataset exploration reports using the Explorer API. For inspiration, check out the [VOC Exploration Example](explorer.md).
 
 ## Apps Built Using Ultralytics Explorer
 
-Try our GUI Demo based on Explorer API
-
-## Coming Soon
-
-- [ ] Merge specific labels from datasets. Example - Import all `person` labels from COCO and `car` labels from Cityscapes
-- [ ] Remove images that have a higher similarity index than the given threshold
-- [ ] Automatically persist new datasets after merging/removing entries
-- [ ] Advanced Dataset Visualizations
+The [Explorer GUI](dashboard.md) is built on the Explorer API.
 
 ## FAQ
 
 ### What is the Ultralytics Explorer API used for?
 
-The Ultralytics Explorer API is designed for comprehensive dataset exploration. It allows users to filter and search datasets using SQL queries, vector similarity search, and semantic search. This powerful Python API can handle large datasets, making it ideal for various [computer vision](https://www.ultralytics.com/glossary/computer-vision-cv) tasks using Ultralytics models.
+The Ultralytics Explorer API is designed for dataset exploration. It lets you filter and search datasets using SQL queries, vector similarity search, and semantic search, and it scales to large datasets for [computer vision](https://www.ultralytics.com/glossary/computer-vision-cv) tasks with Ultralytics models.
 
 ### How do I install the Ultralytics Explorer API?
 
 To install the Ultralytics Explorer API along with its dependencies, use the following command:
 
 ```bash
-pip install ultralytics[explorer]
+pip install "ultralytics[explorer]==8.3.11"
 ```
 
 This will automatically install all necessary external libraries for the Explorer API functionality. For additional setup details, refer to the [installation section](#installation) of our documentation.

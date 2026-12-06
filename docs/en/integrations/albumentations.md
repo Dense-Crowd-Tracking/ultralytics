@@ -1,22 +1,23 @@
 ---
+title: Albumentations Augmentation for YOLO26
 comments: true
-description: Learn how to use Albumentations with YOLO11 to enhance data augmentation, improve model performance, and streamline your computer vision projects.
-keywords: Albumentations, YOLO11, data augmentation, Ultralytics, computer vision, object detection, model training, image transformations, machine learning
+description: Use Albumentations with Ultralytics YOLO26 for data augmentation, including the default training transforms, custom transforms, and supported tasks.
+keywords: Albumentations, YOLO26, data augmentation, Ultralytics, computer vision, object detection, model training, image transformations, machine learning
 ---
 
-# Enhance Your Dataset to Train YOLO11 Using Albumentations
+# Enhance Your Dataset to Train YOLO26 Using Albumentations
 
-When you are building [computer vision models](../models/index.md), the quality and variety of your [training data](../datasets/index.md) can play a big role in how well your model performs. Albumentations offers a fast, flexible, and efficient way to apply a wide range of image transformations that can improve your model's ability to adapt to real-world scenarios. It easily integrates with [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics) and can help you create robust datasets for [object detection](../tasks/detect.md), [segmentation](../tasks/segment.md), and [classification](../tasks/classify.md) tasks.
+When you are building [computer vision models](../models/index.md), the quality and variety of your [training data](../datasets/index.md) can play a big role in how well your model performs. Albumentations offers a fast, flexible, and efficient way to apply a wide range of image transformations that can improve your model's ability to adapt to real-world scenarios. It integrates with [Ultralytics YOLO26](../models/yolo26.md) and can help you create robust datasets for [object detection](../tasks/detect.md), [instance segmentation](../tasks/segment.md), [semantic segmentation](../tasks/semantic.md), [depth estimation](../tasks/depth.md), [pose estimation](../tasks/pose.md), and [oriented bounding box](../tasks/obb.md) tasks.
 
-By using Albumentations, you can boost your YOLO11 training data with techniques like geometric transformations and color adjustments. In this article, we'll see how Albumentations can improve your [data augmentation](../guides/preprocessing_annotated_data.md) process and make your [YOLO11 projects](../solutions/index.md) even more impactful. Let's get started!
+Albumentations adds techniques like geometric transformations and color adjustments to your YOLO26 training data. This guide explains how Albumentations fits into the Ultralytics [data augmentation](https://www.ultralytics.com/glossary/data-augmentation) pipeline and how to customize it for your projects.
 
 ## Albumentations for Image Augmentation
 
-[Albumentations](https://albumentations.ai/) is an open-source image augmentation library created in [June 2018](https://arxiv.org/pdf/1809.06839). It is designed to simplify and accelerate the image augmentation process in [computer vision](https://www.ultralytics.com/blog/exploring-image-processing-computer-vision-and-machine-vision). Created with [performance](https://www.ultralytics.com/blog/measuring-ai-performance-to-weigh-the-impact-of-your-innovations) and flexibility in mind, it supports many diverse augmentation techniques, ranging from simple transformations like rotations and flips to more complex adjustments like brightness and contrast changes. Albumentations helps developers generate rich, varied datasets for tasks like [image classification](https://www.youtube.com/watch?v=5BO0Il_YYAg), [object detection](https://www.youtube.com/watch?v=5ku7npMrW40&t=1s), and [segmentation](https://www.youtube.com/watch?v=o4Zd-IeMlSY).
+[Albumentations](https://albumentations.ai/) is an open-source image augmentation library created in [June 2018](https://arxiv.org/pdf/1809.06839). It is designed to simplify and accelerate the image augmentation process in [computer vision](https://www.ultralytics.com/glossary/computer-vision-cv). Created with performance and flexibility in mind, it supports many diverse augmentation techniques, ranging from simple transformations like rotations and flips to more complex adjustments like brightness and contrast changes. Albumentations helps developers generate rich, varied datasets for tasks like [image classification](https://www.youtube.com/watch?v=5BO0Il_YYAg), [object detection](https://www.youtube.com/watch?v=5ku7npMrW40&t=1s), and [segmentation](https://www.youtube.com/watch?v=o4Zd-IeMlSY).
 
-You can use Albumentations to easily apply augmentations to images, [segmentation masks](https://www.ultralytics.com/glossary/image-segmentation), [bounding boxes](https://www.ultralytics.com/glossary/bounding-box), and [key points](../datasets/pose/index.md), and make sure that all elements of your dataset are transformed together. It works seamlessly with popular deep learning frameworks like [PyTorch](../integrations/torchscript.md) and [TensorFlow](../integrations/tensorboard.md), making it accessible for a wide range of projects.
+You can use Albumentations to easily apply augmentations to images, [segmentation masks](https://www.ultralytics.com/glossary/image-segmentation), [bounding boxes](https://www.ultralytics.com/glossary/bounding-box), and [keypoints](../datasets/pose/index.md), and make sure that all elements of your dataset are transformed together. It works with popular deep learning frameworks like [PyTorch](https://www.ultralytics.com/glossary/pytorch) and [TensorFlow](https://www.ultralytics.com/glossary/tensorflow), making it accessible for a wide range of projects.
 
-Also, Albumentations is a great option for augmentation whether you're handling small datasets or large-scale [computer vision tasks](../tasks/index.md). It ensures fast and efficient processing, cutting down the time spent on data preparation. At the same time, it helps improve [model performance](../guides/yolo-performance-metrics.md), making your models more effective in real-world applications.
+Albumentations suits both small datasets and large-scale [computer vision tasks](../tasks/index.md). Its fast processing reduces the time spent on data preparation, and more varied training data can improve [model performance](../guides/yolo-performance-metrics.md) in real-world applications.
 
 ## Key Features of Albumentations
 
@@ -25,16 +26,16 @@ Albumentations offers many useful features that simplify complex image augmentat
 - **Wide Range of Transformations**: Albumentations offers over [70 different transformations](https://github.com/albumentations-team/albumentations?tab=readme-ov-file#list-of-augmentations), including geometric changes (e.g., rotation, flipping), color adjustments (e.g., brightness, contrast), and noise addition (e.g., Gaussian noise). Having multiple options enables the creation of highly diverse and robust training datasets.
 
 <p align="center">
-  <img width="100%" src="https://github.com/ultralytics/docs/releases/download/0/albumentations-augmentation.avif" alt="Example of Image Augmentations">
+  <img width="100%" src="https://cdn.ul.run/i/d7b5907c9df57a0806398431ef5bb4f3.avif" alt="Albumentations augmentation examples">
 </p>
 
 - **High Performance Optimization**: Built on OpenCV and NumPy, Albumentations uses advanced optimization techniques like SIMD (Single Instruction, Multiple Data), which processes multiple data points simultaneously to speed up processing. It handles large datasets quickly, making it one of the fastest options available for image augmentation.
 
-- **Three Levels of Augmentation**: Albumentations supports three levels of augmentation: pixel-level transformations, spatial-level transformations, and mixing-level transformation. Pixel-level transformations only affect the input images without altering masks, bounding boxes, or key points. Meanwhile, both the image and its elements, like masks and bounding boxes, are transformed using spatial-level transformations. Furthermore, mixing-level transformations are a unique way to augment data as it combines multiple images into one.
+- **Three Levels of Augmentation**: Albumentations supports three levels of augmentation: pixel-level transformations, spatial-level transformations, and mixing-level transformations. Pixel-level transformations only affect the input images without altering masks, bounding boxes, or keypoints. Spatial-level transformations change both the image and its elements, like masks and bounding boxes. Mixing-level transformations combine multiple images into one.
 
-![Overview of the Different Levels of Augmentations](https://github.com/ultralytics/docs/releases/download/0/levels-of-augmentation.avif)
+![Albumentations pixel-level, spatial-level, and mixing-level augmentation examples](https://cdn.ul.run/i/e71e1aeead5b4c131194f203814f6810.avif)
 
-- **[Benchmarking Results](https://albumentations.ai/docs/benchmarking_results/)**: When it comes to benchmarking, Albumentations consistently outperforms other libraries, especially with large datasets.
+- **[Benchmarking Results](https://albumentations.ai/docs/benchmarks/image-benchmarks/)**: Albumentations' published benchmarks compare its speed favorably with other augmentation libraries, especially on large datasets.
 
 ## Why Should You Use Albumentations for Your Vision AI Projects?
 
@@ -44,15 +45,15 @@ With respect to image augmentation, Albumentations stands out as a reliable tool
 
 - **Rigorous Bug Testing**: Bugs in the augmentation pipeline can silently corrupt input data, often going unnoticed but ultimately degrading model performance. Albumentations addresses this with a thorough test suite that helps catch bugs early in development.
 
-- **Extensibility**: Albumentations can be used to easily add new augmentations and use them in computer vision pipelines through a single interface along with built-in transformations.
+- **Extensibility**: Albumentations makes it easy to add new augmentations and use them alongside built-in transformations through a single interface.
 
-## How to Use Albumentations to Augment Data for YOLO11 Training
+## How to Use Albumentations to Augment Data for YOLO26 Training
 
-Now that we've covered what Albumentations is and what it can do, let's look at how to use it to augment your data for YOLO11 model training. It's easy to set up because it integrates directly into [Ultralytics' training mode](../modes/train.md) and applies automatically if you have the Albumentations package installed.
+Albumentations integrates directly into [Ultralytics' training mode](../modes/train.md) and applies automatically when the Albumentations package is installed.
 
 ### Installation
 
-To use Albumentations with YOLO11, start by making sure you have the necessary packages installed. If Albumentations isn't installed, the augmentations won't be applied during training. Once set up, you'll be ready to create an augmented dataset for training, with Albumentations integrated to enhance your model automatically.
+To use Albumentations with YOLO26, start by making sure you have the necessary packages installed. If Albumentations isn't installed, its augmentations won't be applied during training. Once it is installed, the transforms are applied on the fly to training images.
 
 !!! tip "Installation"
 
@@ -63,11 +64,13 @@ To use Albumentations with YOLO11, start by making sure you have the necessary p
         pip install albumentations ultralytics
         ```
 
-For detailed instructions and best practices related to the installation process, check our [Ultralytics Installation guide](../quickstart.md). While installing the required packages for YOLO11, if you encounter any difficulties, consult our [Common Issues guide](../guides/yolo-common-issues.md) for solutions and tips.
+For detailed instructions and best practices related to the installation process, check our [Ultralytics Installation guide](../quickstart.md). While installing the required packages for YOLO26, if you encounter any difficulties, consult our [Common Issues guide](../guides/yolo-common-issues.md) for solutions and tips.
+
+The custom transform examples on this page need Albumentations 1.4.22 or newer, and therefore Python 3.9 or newer.
 
 ### Usage
 
-After installing the necessary packages, you're ready to start using Albumentations with YOLO11. When you train YOLO11, a set of augmentations is automatically applied through its integration with Albumentations, making it easy to enhance your model's performance.
+After installing the necessary packages, you're ready to start using Albumentations with YOLO26. When you train YOLO26 with Albumentations installed, a default set of Albumentations transforms is applied automatically.
 
 !!! example "Usage"
 
@@ -76,18 +79,45 @@ After installing the necessary packages, you're ready to start using Albumentati
         ```python
         from ultralytics import YOLO
 
-        # Load a pre-trained model
-        model = YOLO("yolo11n.pt")
+        # Load a pretrained model
+        model = YOLO("yolo26n.pt")
 
-        # Train the model
+        # Train the model with default augmentations
         results = model.train(data="coco8.yaml", epochs=100, imgsz=640)
         ```
 
-Next, let's take look a closer look at the specific augmentations that are applied during training.
+    === "Custom Transforms (Python API only)"
+
+        ```python
+        import albumentations as A
+
+        from ultralytics import YOLO
+
+        # Load a pretrained model
+        model = YOLO("yolo26n.pt")
+
+        # Define custom Albumentations transforms
+        custom_transforms = [
+            A.Blur(blur_limit=7, p=0.5),
+            A.GaussNoise(std_range=(0.0124, 0.0277), p=0.3),
+            A.CLAHE(clip_limit=4.0, p=0.5),
+            A.RandomBrightnessContrast(brightness_limit=0.2, contrast_limit=0.2, p=0.5),
+        ]
+
+        # Train the model with custom Albumentations transforms
+        results = model.train(
+            data="coco8.yaml",
+            epochs=100,
+            imgsz=640,
+            augmentations=custom_transforms,  # Pass custom transforms
+        )
+        ```
+
+The following sections describe the default Albumentations transforms applied during training.
 
 ### Blur
 
-The Blur transformation in Albumentations applies a simple blur effect to the image by averaging pixel values within a small square area, or kernel. This is done using OpenCV `cv2.blur` function, which helps reduce noise in the image, though it also slightly reduces image details.
+The Blur transformation in Albumentations applies a simple blur effect to the image by averaging pixel values within a small square area, or kernel. This is done using the OpenCV `cv2.blur` function, which helps reduce noise in the image, though it also slightly reduces image details.
 
 Here are the parameters and values used in this integration:
 
@@ -95,7 +125,7 @@ Here are the parameters and values used in this integration:
 
 - **p**: The probability of applying the blur. In the integration, p=0.01, so there's a 1% chance that this blur will be applied to each image. The low probability allows for occasional blur effects, introducing a bit of variation to help the model generalize without over-blurring the images.
 
-<img width="776" alt="An Example of the Blur Augmentation" src="https://github.com/ultralytics/docs/releases/download/0/albumentations-blur.avif">
+<img width="776" alt="Albumentations Blur augmentation result" src="https://cdn.ul.run/i/1fb7156556367290fe1a1efda55b31bf.avif">
 
 ### Median Blur
 
@@ -109,7 +139,7 @@ Here are the parameters and values used in this integration:
 
 The image below shows an example of this augmentation applied to an image.
 
-<img width="764" alt="An Example of the MedianBlur Augmentation" src="https://github.com/ultralytics/docs/releases/download/0/albumentations-median-blur.avif">
+<img width="764" alt="Albumentations MedianBlur augmentation" src="https://cdn.ul.run/i/9226a59800dce0bfd3df55bf3eb2d52a.avif">
 
 ### Grayscale
 
@@ -125,7 +155,7 @@ Here are the parameters and values used in this integration:
 
 The image below shows an example of this grayscale transformation applied.
 
-<img width="759" alt="An Example of the ToGray Augmentation" src="https://github.com/ultralytics/docs/releases/download/0/albumentations-grayscale.avif">
+<img width="759" alt="Albumentations grayscale conversion" src="https://cdn.ul.run/i/a42bf18e475622795d24d6130d3a7d65.avif">
 
 ### Contrast Limited Adaptive Histogram Equalization (CLAHE)
 
@@ -133,15 +163,92 @@ The CLAHE transformation in Albumentations applies Contrast Limited Adaptive His
 
 Here are the parameters and values used in this integration:
 
-- **clip_limit**: Controls the contrast enhancement range. Set to a default range of (1, 4), it determines the maximum contrast allowed in each tile. Higher values are used for more contrast but may also introduce noise.
+- **clip_limit**: Controls the contrast enhancement range. Set to a default range of (1, 4), it determines the maximum contrast allowed in each tile. Higher values allow more contrast but may also introduce noise.
 
-- **tile_grid_size**: Defines the size of the grid of tiles, typically as (rows, columns). The default value is (8, 8), meaning the image is divided into a 8x8 grid. Smaller tile sizes provide more localized adjustments, while larger ones create effects closer to global equalization.
+- **tile_grid_size**: Defines the size of the grid of tiles, typically as (rows, columns). The default value is (8, 8), meaning the image is divided into an 8x8 grid. Smaller tile sizes provide more localized adjustments, while larger ones create effects closer to global equalization.
 
 - **p**: The probability of applying CLAHE. Here, p=0.01 introduces the enhancement effect only 1% of the time, ensuring that contrast adjustments are applied sparingly for occasional variation in training images.
 
 The image below shows an example of the CLAHE transformation applied.
 
-<img width="760" alt="An Example of the CLAHE Augmentation" src="https://github.com/ultralytics/docs/releases/download/0/albumentations-CLAHE.avif">
+<img width="760" alt="Albumentations CLAHE contrast enhancement" src="https://cdn.ul.run/i/242496ae89a0d3a63a459b1ea32f9ac6.avif">
+
+## Using Custom Albumentations Transforms
+
+While the default Albumentations integration provides a solid set of augmentations, you may want to customize the transforms for your specific use case. With Ultralytics YOLO26, you can pass custom Albumentations transforms via the Python API using the `augmentations` parameter. The examples in this section need Albumentations 1.4.22 or newer.
+
+### How to Define Custom Transforms
+
+You can define your own list of Albumentations transforms and pass them to the training function. This replaces the default Albumentations transforms while keeping all other YOLO augmentations (like `hsv_h`, `degrees`, `mosaic`, etc.) active.
+
+Here's an example with more advanced transforms:
+
+```python
+import albumentations as A
+
+from ultralytics import YOLO
+
+# Load model
+model = YOLO("yolo26n.pt")
+
+# Define custom transforms with various augmentation techniques
+custom_transforms = [
+    # Blur variations
+    A.OneOf(
+        [
+            A.MotionBlur(blur_limit=7, p=1.0),
+            A.MedianBlur(blur_limit=7, p=1.0),
+            A.GaussianBlur(blur_limit=7, p=1.0),
+        ],
+        p=0.3,
+    ),
+    # Noise variations
+    A.OneOf(
+        [
+            A.GaussNoise(std_range=(0.0124, 0.0277), p=1.0),
+            A.ISONoise(color_shift=(0.01, 0.05), intensity=(0.1, 0.5), p=1.0),
+        ],
+        p=0.2,
+    ),
+    # Color and contrast adjustments
+    A.CLAHE(clip_limit=4.0, tile_grid_size=(8, 8), p=0.5),
+    A.RandomBrightnessContrast(brightness_limit=0.3, contrast_limit=0.3, p=0.5),
+    A.HueSaturationValue(hue_shift_limit=20, sat_shift_limit=30, val_shift_limit=20, p=0.5),
+    # Simulate occlusions
+    A.CoarseDropout(num_holes_range=(1, 8), hole_height_range=(8, 32), hole_width_range=(8, 32), fill=0, p=0.2),
+]
+
+# Train with custom transforms
+results = model.train(
+    data="coco8.yaml",
+    epochs=100,
+    imgsz=640,
+    augmentations=custom_transforms,
+)
+```
+
+### Important Considerations
+
+When using custom Albumentations transforms, keep these points in mind:
+
+- **Configuration**: Build custom transform objects through the Python API. Serialized transforms can also be passed through CLI or YAML configuration files, including when resuming training.
+- **Replaces Defaults**: Your custom transforms will completely replace the default Albumentations transforms. Other YOLO augmentations remain active.
+- **Label Handling**: Spatial transforms, including ones nested in `A.OneOf` or `A.Compose`, move bounding boxes, polygons, keypoints, and depth or semantic masks together with the image. `A.RandomGridShuffle` cannot preserve polygon or keypoint topology and raises on segmentation, pose, and OBB samples.
+- **Performance**: Some transforms are computationally expensive. Monitor training speed and adjust accordingly.
+- **Task Compatibility**: Custom Albumentations transforms work with detection, segmentation, semantic segmentation, depth, pose, and OBB training but not with classification (which uses a different augmentation pipeline).
+
+### Use Cases for Custom Transforms
+
+Different applications benefit from different augmentation strategies:
+
+- **Medical Imaging**: Use elastic deformations, grid distortions, and specialized noise patterns
+- **Aerial/Satellite Imagery**: Apply transforms that simulate different altitudes, weather conditions, and lighting angles
+- **Low-Light Scenarios**: Emphasize noise addition and brightness adjustments to train robust models for challenging lighting
+- **Industrial Inspection**: Add texture variations and simulated defects for quality control applications
+
+For a complete list of available transforms and their parameters, visit the [Albumentations documentation](https://albumentations.ai/docs/).
+
+For more detailed examples and best practices on using custom Albumentations transforms with YOLO26, see the [YOLO Data Augmentation guide](../guides/yolo-data-augmentation.md#custom-albumentations-transforms-augmentations).
 
 ## Keep Learning about Albumentations
 
@@ -149,21 +256,19 @@ If you are interested in learning more about Albumentations, check out the follo
 
 - **[Albumentations Documentation](https://albumentations.ai/docs/)**: The official documentation provides a full range of supported transformations and advanced usage techniques.
 
-- **[Ultralytics Albumentations Guide](https://docs.ultralytics.com/reference/data/augment/?h=albumentation#ultralytics.data.augment.Albumentations)**: Get a closer look at the details of the function that facilitate this integration.
+- **[Ultralytics Albumentations API Reference](../reference/data/augment.md#ultralytics.data.augment.Albumentations)**: See the details of the class that implements this integration.
 
 - **[Albumentations GitHub Repository](https://github.com/albumentations-team/albumentations/)**: The repository includes examples, benchmarks, and discussions to help you get started with customizing augmentations.
 
 ## Key Takeaways
 
-In this guide, we explored the key aspects of Albumentations, a great Python library for image augmentation. We discussed its wide range of transformations, optimized performance, and how you can use it in your next YOLO11 project.
-
-Also, if you'd like to know more about other Ultralytics YOLO11 integrations, visit our [integration guide page](../integrations/index.md). You'll find valuable resources and insights there.
+In this guide, we explored the key aspects of Albumentations, a Python library for image augmentation. We discussed its wide range of transformations, optimized performance, and how you can use it in your next YOLO26 project.
 
 ## FAQ
 
-### How can I integrate Albumentations with YOLO11 for improved data augmentation?
+### How can I integrate Albumentations with YOLO26 for improved data augmentation?
 
-Albumentations integrates seamlessly with YOLO11 and applies automatically during training if you have the package installed. Here's how to get started:
+Albumentations integrates with YOLO26 and applies automatically during training if you have the package installed. Here's how to get started:
 
 ```python
 # Install required packages
@@ -171,19 +276,19 @@ Albumentations integrates seamlessly with YOLO11 and applies automatically durin
 from ultralytics import YOLO
 
 # Load and train model with automatic augmentations
-model = YOLO("yolo11n.pt")
+model = YOLO("yolo26n.pt")
 model.train(data="coco8.yaml", epochs=100)
 ```
 
-The integration includes optimized augmentations like blur, median blur, grayscale conversion, and CLAHE with carefully tuned probabilities to enhance model performance.
+The default integration applies blur, median blur, grayscale conversion, and CLAHE, each with a low 1% probability so they add occasional variation without dominating training.
 
 ### What are the key benefits of using Albumentations over other augmentation libraries?
 
 Albumentations stands out for several reasons:
 
-1. Performance: Built on OpenCV and NumPy with SIMD optimization for superior speed
+1. Performance: Built on OpenCV and NumPy with SIMD optimization for high speed
 2. Flexibility: Supports 70+ transformations across pixel-level, spatial-level, and mixing-level augmentations
-3. Compatibility: Works seamlessly with popular frameworks like [PyTorch](../integrations/torchscript.md) and [TensorFlow](../integrations/tensorboard.md)
+3. Compatibility: Works with popular frameworks like PyTorch and TensorFlow
 4. Reliability: Extensive test suite prevents silent data corruption
 5. Ease of use: Single unified API for all augmentation types
 
@@ -193,7 +298,7 @@ Albumentations enhances various [computer vision tasks](../tasks/index.md) inclu
 
 - [Object Detection](../tasks/detect.md): Improves model robustness to lighting, scale, and orientation variations
 - [Instance Segmentation](../tasks/segment.md): Enhances mask prediction accuracy through diverse transformations
-- [Classification](../tasks/classify.md): Increases model generalization with color and geometric augmentations
 - [Pose Estimation](../tasks/pose.md): Helps models adapt to different viewpoints and lighting conditions
+- [Oriented Bounding Box Detection](../tasks/obb.md): Adds color and noise variation for aerial and rotated-object imagery
 
-The library's diverse augmentation options make it valuable for any vision task requiring robust model performance.
+The library's diverse augmentation options make it valuable for vision tasks requiring robust model performance. In Ultralytics YOLO26, classification training uses its own torchvision-based augmentation pipeline and does not apply Albumentations transforms.

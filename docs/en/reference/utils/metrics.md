@@ -1,13 +1,14 @@
 ---
+title: utils.metrics API Reference
 description: Explore detailed metrics and utility functions for model validation and performance analysis with Ultralytics' metrics module.
 keywords: Ultralytics, metrics, model validation, performance analysis, IoU, confusion matrix
 ---
 
 # Reference for `ultralytics/utils/metrics.py`
 
-!!! note
+!!! success "Improvements"
 
-    This file is available at [https://github.com/ultralytics/ultralytics/blob/main/ultralytics/utils/metrics.py](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/utils/metrics.py). If you spot a problem please help fix it by [contributing](https://docs.ultralytics.com/help/contributing/) a [Pull Request](https://github.com/ultralytics/ultralytics/edit/main/ultralytics/utils/metrics.py) 🛠️. Thank you 🙏!
+    This page is sourced from [https://github.com/ultralytics/ultralytics/blob/main/ultralytics/utils/metrics.py](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/utils/metrics.py). Have an improvement or example to add? Open a [Pull Request](https://docs.ultralytics.com/help/contributing) — thank you! 🙏
 
 <br>
 
@@ -39,7 +40,27 @@ keywords: Ultralytics, metrics, model validation, performance analysis, IoU, con
 
 <br><br><hr><br>
 
+## ::: ultralytics.utils.metrics.SemanticMetrics
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.metrics.DepthMetrics
+
+<br><br><hr><br>
+
 ## ::: ultralytics.utils.metrics.bbox_ioa
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.metrics._box_intersection
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.metrics._polygon_intersection
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.metrics._match_iou
 
 <br><br><hr><br>
 
@@ -52,6 +73,10 @@ keywords: Ultralytics, metrics, model validation, performance analysis, IoU, con
 <br><br><hr><br>
 
 ## ::: ultralytics.utils.metrics.mask_iou
+
+<br><br><hr><br>
+
+## ::: ultralytics.utils.metrics._mask_areas
 
 <br><br><hr><br>
 

@@ -1,16 +1,17 @@
 ---
 comments: true
-description: Learn about object detection with YOLO11. Explore pretrained models, training, validation, prediction, and export details for efficient object recognition.
-keywords: object detection, YOLO11, pretrained models, training, validation, prediction, export, machine learning, computer vision
+description: Object detection with Ultralytics YOLO26. Explore COCO-pretrained models and benchmarks, then train, validate, predict, and export detectors in Python or CLI.
+keywords: object detection, Ultralytics YOLO, YOLO26, pretrained models, training, validation, prediction, export, machine learning, computer vision
+model_name: yolo26n
 ---
 
-# Object Detection
+# Object Detection with Ultralytics YOLO {#object-detection}
 
-<img width="1024" src="https://github.com/ultralytics/docs/releases/download/0/object-detection-examples.avif" alt="Object detection examples">
+<img width="1024" src="https://cdn.ul.run/i/e0d2cbeb1a1421b134a38986df7ee7c9.avif" alt="Ultralytics YOLO object detection with bounding boxes">
 
 [Object detection](https://www.ultralytics.com/glossary/object-detection) is a task that involves identifying the location and class of objects in an image or video stream.
 
-The output of an object detector is a set of bounding boxes that enclose the objects in the image, along with class labels and confidence scores for each box. Object detection is a good choice when you need to identify objects of interest in a scene, but don't need to know exactly where the object is or its exact shape.
+The output of an [object detector](https://academy.ultralytics.com/courses/computer-vision-foundations/object-detection) is a set of [bounding boxes](https://www.ultralytics.com/glossary/bounding-box) that enclose the objects in the image, along with class labels and confidence scores for each box. Object detection is a good choice when you need to identify objects of interest in a scene, but don't need to know their exact shape.
 
 <p align="center">
   <br>
@@ -20,27 +21,30 @@ The output of an object detector is a set of bounding boxes that enclose the obj
     allowfullscreen>
   </iframe>
   <br>
-  <strong>Watch:</strong> Object Detection with Pre-trained Ultralytics YOLO Model.
+  <strong>Watch:</strong> Object Detection with Pretrained Ultralytics YOLO Model.
 </p>
 
 !!! tip
 
-    YOLO11 Detect models are the default YOLO11 models, i.e. `yolo11n.pt` and are pretrained on [COCO](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/datasets/coco.yaml).
+    YOLO26 Detect models are the default YOLO26 models, e.g., `yolo26n.pt`, and are pretrained on [COCO](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/datasets/coco.yaml).
 
-## [Models](https://github.com/ultralytics/ultralytics/tree/main/ultralytics/cfg/models/11)
+## Models
 
-YOLO11 pretrained Detect models are shown here. Detect, Segment and Pose models are pretrained on the [COCO](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/datasets/coco.yaml) dataset, while Classify models are pretrained on the [ImageNet](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/datasets/ImageNet.yaml) dataset.
+YOLO26 Detect models pretrained on the [COCO](../datasets/detect/coco.md) dataset are shown below.
 
 [Models](https://github.com/ultralytics/ultralytics/tree/main/ultralytics/cfg/models) download automatically from the latest Ultralytics [release](https://github.com/ultralytics/assets/releases) on first use.
 
 {% include "macros/yolo-det-perf.md" %}
 
-- **mAP<sup>val</sup>** values are for single-model single-scale on [COCO val2017](https://cocodataset.org/) dataset. <br>Reproduce by `yolo val detect data=coco.yaml device=0`
-- **Speed** averaged over COCO val images using an [Amazon EC2 P4d](https://aws.amazon.com/ec2/instance-types/p4/) instance. <br>Reproduce by `yolo val detect data=coco.yaml batch=1 device=0|cpu`
+- **mAP<sup>val</sup>** values are for single-model single-scale on [COCO val2017](https://cocodataset.org/) dataset. <br>Reproduce with `yolo detect val data=coco.yaml device=0`. Add `nms=False` to reproduce the e2e column.
+- **Speed** averaged over COCO val images with ONNX on CPU and TensorRT10 on an NVIDIA T4 GPU.
+- **Params** and **FLOPs** values are for fused models after Conv/BatchNorm folding and removal of the unused detection branch. Pretrained checkpoints retain the full training architecture and may show higher counts.
+
+See the [unreleased YOLO27 preview](../models/yolo27.md#performance-metrics) for preliminary COCO detection results.
 
 ## Train
 
-Train YOLO11n on the COCO8 dataset for 100 [epochs](https://www.ultralytics.com/glossary/epoch) at image size 640. For a full list of available arguments see the [Configuration](../usage/cfg.md) page.
+[Train](../usage/cfg.md#train-settings) a [YOLO26n](https://platform.ultralytics.com/ultralytics/yolo26/yolo26n) model on the [COCO8](https://platform.ultralytics.com/ultralytics/datasets/coco8) dataset for 100 [epochs](https://www.ultralytics.com/glossary/epoch) at image size 640.
 
 !!! example
 
@@ -50,9 +54,9 @@ Train YOLO11n on the COCO8 dataset for 100 [epochs](https://www.ultralytics.com/
         from ultralytics import YOLO
 
         # Load a model
-        model = YOLO("yolo11n.yaml")  # build a new model from YAML
-        model = YOLO("yolo11n.pt")  # load a pretrained model (recommended for training)
-        model = YOLO("yolo11n.yaml").load("yolo11n.pt")  # build from YAML and transfer weights
+        model = YOLO("yolo26n.yaml")  # build a new model from YAML
+        model = YOLO("yolo26n.pt")  # load a pretrained model (recommended for training)
+        model = YOLO("yolo26n.yaml").load("yolo26n.pt")  # build from YAML and transfer weights
 
         # Train the model
         results = model.train(data="coco8.yaml", epochs=100, imgsz=640)
@@ -62,22 +66,24 @@ Train YOLO11n on the COCO8 dataset for 100 [epochs](https://www.ultralytics.com/
 
         ```bash
         # Build a new model from YAML and start training from scratch
-        yolo detect train data=coco8.yaml model=yolo11n.yaml epochs=100 imgsz=640
+        yolo detect train data=coco8.yaml model=yolo26n.yaml epochs=100 imgsz=640
 
         # Start training from a pretrained *.pt model
-        yolo detect train data=coco8.yaml model=yolo11n.pt epochs=100 imgsz=640
+        yolo detect train data=coco8.yaml model=yolo26n.pt epochs=100 imgsz=640
 
         # Build a new model from YAML, transfer pretrained weights to it and start training
-        yolo detect train data=coco8.yaml model=yolo11n.yaml pretrained=yolo11n.pt epochs=100 imgsz=640
+        yolo detect train data=coco8.yaml model=yolo26n.yaml pretrained=yolo26n.pt epochs=100 imgsz=640
         ```
+
+See full `train` mode details in the [Train](../modes/train.md) page. Detection models can also be trained with [Ultralytics Platform cloud training](../platform/train/cloud-training.md).
 
 ### Dataset format
 
-YOLO detection dataset format can be found in detail in the [Dataset Guide](../datasets/detect/index.md). To convert your existing dataset from other formats (like COCO etc.) to YOLO format, please use [JSON2YOLO](https://github.com/ultralytics/JSON2YOLO) tool by Ultralytics.
+YOLO detection dataset format can be found in detail in the [Dataset Guide](../datasets/detect/index.md). To convert an existing COCO JSON dataset to YOLO format, use the built-in `convert_coco` function described in the [COCO to YOLO guide](../guides/coco-to-yolo.md). You can also annotate and manage detection datasets with [Ultralytics Platform's AI-assisted annotation tools](../platform/data/annotation.md).
 
 ## Val
 
-Validate trained YOLO11n model [accuracy](https://www.ultralytics.com/glossary/accuracy) on the COCO8 dataset. No arguments are needed as the `model` retains its training `data` and arguments as model attributes.
+Validate trained YOLO26n model accuracy, measured as [mean average precision (mAP)](https://www.ultralytics.com/glossary/mean-average-precision-map). No arguments are needed, as the `model` retains its training `data` and arguments as model attributes: `path/to/best.pt` from the [Train](#train) example validates on COCO8. Official weights record a training dataset path that doesn't exist on your machine, so they fall back to the task default `coco8.yaml` with a warning. Pass `data` to validate on another dataset.
 
 !!! example
 
@@ -87,7 +93,7 @@ Validate trained YOLO11n model [accuracy](https://www.ultralytics.com/glossary/a
         from ultralytics import YOLO
 
         # Load a model
-        model = YOLO("yolo11n.pt")  # load an official model
+        model = YOLO("yolo26n.pt")  # load an official model
         model = YOLO("path/to/best.pt")  # load a custom model
 
         # Validate the model
@@ -95,19 +101,21 @@ Validate trained YOLO11n model [accuracy](https://www.ultralytics.com/glossary/a
         metrics.box.map  # map50-95
         metrics.box.map50  # map50
         metrics.box.map75  # map75
-        metrics.box.maps  # a list contains map50-95 of each category
+        metrics.box.maps  # mAP50-95 per class; classes absent from the val set hold the overall mAP
+        metrics.box.ap_class_index  # class indices that were actually evaluated
+        metrics.box.image_metrics  # per-image metrics dictionary with precision, recall, F1, TP, FP, and FN
         ```
 
     === "CLI"
 
         ```bash
-        yolo detect val model=yolo11n.pt  # val official model
-        yolo detect val model=path/to/best.pt  # val custom model
+        yolo detect val model=yolo26n.pt data=coco8.yaml             # val official model
+        yolo detect val model=path/to/best.pt data=path/to/data.yaml # val custom model
         ```
 
 ## Predict
 
-Use a trained YOLO11n model to run predictions on images.
+Use a trained YOLO26n model to run predictions on images.
 
 !!! example
 
@@ -117,7 +125,7 @@ Use a trained YOLO11n model to run predictions on images.
         from ultralytics import YOLO
 
         # Load a model
-        model = YOLO("yolo11n.pt")  # load an official model
+        model = YOLO("yolo26n.pt")  # load an official model
         model = YOLO("path/to/best.pt")  # load a custom model
 
         # Predict with the model
@@ -136,15 +144,30 @@ Use a trained YOLO11n model to run predictions on images.
     === "CLI"
 
         ```bash
-        yolo detect predict model=yolo11n.pt source='https://ultralytics.com/images/bus.jpg'  # predict with official model
-        yolo detect predict model=path/to/best.pt source='https://ultralytics.com/images/bus.jpg'  # predict with custom model
+        yolo detect predict model=yolo26n.pt source='https://ultralytics.com/images/bus.jpg'      # predict with official model
+        yolo detect predict model=path/to/best.pt source='https://ultralytics.com/images/bus.jpg' # predict with custom model
         ```
 
 See full `predict` mode details in the [Predict](../modes/predict.md) page.
 
+### Results Output
+
+Object detection returns one `Results` object per image. The primary prediction field is `result.boxes`, which contains
+box coordinates, class IDs, and confidence scores for each detected object.
+
+| Attribute           | Type            | Shape     | Description                                           |
+| ------------------- | --------------- | --------- | ----------------------------------------------------- |
+| `result.boxes`      | `Boxes`         | `(N)`     | Detection boxes.                                      |
+| `result.boxes.data` | `torch.float32` | `(N,6/7)` | Raw `[x1,y1,x2,y2,conf,cls]`, plus optional track ID. |
+| `result.boxes.xyxy` | `torch.float32` | `(N,4)`   | `xyxy` pixel boxes.                                   |
+| `result.boxes.conf` | `torch.float32` | `(N,)`    | Confidence scores.                                    |
+| `result.boxes.cls`  | `torch.float32` | `(N,)`    | Class IDs; cast to `int` for names.                   |
+
+For task-specific `Results` fields across every task, see the [Predict Results by Task](../modes/predict.md#results-by-task) section.
+
 ## Export
 
-Export a YOLO11n model to a different format like ONNX, CoreML, etc.
+Export a YOLO26n model to a different format like ONNX, CoreML, etc.
 
 !!! example
 
@@ -154,8 +177,8 @@ Export a YOLO11n model to a different format like ONNX, CoreML, etc.
         from ultralytics import YOLO
 
         # Load a model
-        model = YOLO("yolo11n.pt")  # load an official model
-        model = YOLO("path/to/best.pt")  # load a custom trained model
+        model = YOLO("yolo26n.pt")  # load an official model
+        model = YOLO("path/to/best.pt")  # load a custom model
 
         # Export the model
         model.export(format="onnx")
@@ -164,11 +187,11 @@ Export a YOLO11n model to a different format like ONNX, CoreML, etc.
     === "CLI"
 
         ```bash
-        yolo export model=yolo11n.pt format=onnx  # export official model
-        yolo export model=path/to/best.pt format=onnx  # export custom trained model
+        yolo export model=yolo26n.pt format=onnx      # export official model
+        yolo export model=path/to/best.pt format=onnx # export custom model
         ```
 
-Available YOLO11 export formats are in the table below. You can export to any format using the `format` argument, i.e. `format='onnx'` or `format='engine'`. You can predict or validate directly on exported models, i.e. `yolo predict model=yolo11n.onnx`. Usage examples are shown for your model after export completes.
+Available YOLO26 export formats are in the table below. You can export to any format using the `format` argument, e.g., `format='onnx'` or `format='engine'`. You can predict or validate directly on exported models, e.g., `yolo predict model=yolo26n.onnx`. Usage examples are shown for your model after export completes.
 
 {% include "macros/export-table.md" %}
 
@@ -176,12 +199,16 @@ See full `export` details in the [Export](../modes/export.md) page.
 
 ## FAQ
 
-### How do I train a YOLO11 model on my custom dataset?
+### Can I train and deploy detection models without coding?
 
-Training a YOLO11 model on a custom dataset involves a few steps:
+Yes. The [Ultralytics Platform quickstart](../platform/quickstart.md) covers a browser-based workflow for annotating datasets, training detection models on cloud GPUs, and deploying them to inference endpoints.
+
+### How do I train a YOLO26 model on my custom dataset?
+
+Training a YOLO26 model on a custom dataset involves a few steps:
 
 1. **Prepare the Dataset**: Ensure your dataset is in the YOLO format. For guidance, refer to our [Dataset Guide](../datasets/detect/index.md).
-2. **Load the Model**: Use the Ultralytics YOLO library to load a pre-trained model or create a new model from a YAML file.
+2. **Load the Model**: Use the Ultralytics YOLO library to load a pretrained model or create a new model from a YAML file.
 3. **Train the Model**: Execute the `train` method in Python or the `yolo detect train` command in CLI.
 
 !!! example
@@ -192,7 +219,7 @@ Training a YOLO11 model on a custom dataset involves a few steps:
         from ultralytics import YOLO
 
         # Load a pretrained model
-        model = YOLO("yolo11n.pt")
+        model = YOLO("yolo26n.pt")
 
         # Train the model on your custom dataset
         model.train(data="my_custom_dataset.yaml", epochs=100, imgsz=640)
@@ -201,26 +228,24 @@ Training a YOLO11 model on a custom dataset involves a few steps:
     === "CLI"
 
         ```bash
-        yolo detect train data=my_custom_dataset.yaml model=yolo11n.pt epochs=100 imgsz=640
+        yolo detect train data=my_custom_dataset.yaml model=yolo26n.pt epochs=100 imgsz=640
         ```
 
 For detailed configuration options, visit the [Configuration](../usage/cfg.md) page.
 
-### What pretrained models are available in YOLO11?
+### What pretrained models are available in YOLO26?
 
-Ultralytics YOLO11 offers various pretrained models for object detection, segmentation, and pose estimation. These models are pretrained on the COCO dataset or ImageNet for classification tasks. Here are some of the available models:
+Ultralytics YOLO26 offers various pretrained models for object detection, [instance segmentation](segment.md), [semantic segmentation](semantic.md), [depth estimation](depth.md), [classification](classify.md), [pose estimation](pose.md), and [oriented bounding boxes](obb.md). These models are pretrained on the COCO dataset, Cityscapes for semantic segmentation, a multi-dataset mix for depth estimation, ImageNet for classification, or DOTAv1 for OBB. Here are some of the available models:
 
-- [YOLO11n](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt)
-- [YOLO11s](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt)
-- [YOLO11m](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11m.pt)
-- [YOLO11l](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11l.pt)
-- [YOLO11x](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11x.pt)
-
-For a detailed list and performance metrics, refer to the [Models](https://github.com/ultralytics/ultralytics/tree/main/ultralytics/cfg/models/11) section.
+- [YOLO26n](https://platform.ultralytics.com/ultralytics/yolo26/yolo26n)
+- [YOLO26s](https://platform.ultralytics.com/ultralytics/yolo26/yolo26s)
+- [YOLO26m](https://platform.ultralytics.com/ultralytics/yolo26/yolo26m)
+- [YOLO26l](https://platform.ultralytics.com/ultralytics/yolo26/yolo26l)
+- [YOLO26x](https://platform.ultralytics.com/ultralytics/yolo26/yolo26x)
 
 ### How can I validate the accuracy of my trained YOLO model?
 
-To validate the accuracy of your trained YOLO11 model, you can use the `.val()` method in Python or the `yolo detect val` command in CLI. This will provide metrics like mAP50-95, mAP50, and more.
+To validate the accuracy of your trained YOLO26 model, you can use the `.val()` method in Python or the `yolo detect val` command in CLI. This will provide metrics like mAP<sub>50-95</sub>, mAP<sub>50</sub>, and more.
 
 !!! example
 
@@ -240,14 +265,14 @@ To validate the accuracy of your trained YOLO11 model, you can use the `.val()` 
     === "CLI"
 
         ```bash
-        yolo detect val model=path/to/best.pt
+        yolo detect val model=path/to/best.pt data=path/to/data.yaml
         ```
 
 For more validation details, visit the [Val](../modes/val.md) page.
 
-### What formats can I export a YOLO11 model to?
+### What formats can I export a YOLO26 model to?
 
-Ultralytics YOLO11 allows exporting models to various formats such as ONNX, TensorRT, CoreML, and more to ensure compatibility across different platforms and devices.
+Ultralytics YOLO26 allows exporting models to various formats such as [ONNX](https://www.ultralytics.com/glossary/onnx-open-neural-network-exchange), [TensorRT](https://www.ultralytics.com/glossary/tensorrt), [CoreML](../integrations/coreml.md), and more to ensure compatibility across different platforms and devices.
 
 !!! example
 
@@ -257,7 +282,7 @@ Ultralytics YOLO11 allows exporting models to various formats such as ONNX, Tens
         from ultralytics import YOLO
 
         # Load the model
-        model = YOLO("yolo11n.pt")
+        model = YOLO("yolo26n.pt")
 
         # Export the model to ONNX format
         model.export(format="onnx")
@@ -266,18 +291,16 @@ Ultralytics YOLO11 allows exporting models to various formats such as ONNX, Tens
     === "CLI"
 
         ```bash
-        yolo export model=yolo11n.pt format=onnx
+        yolo export model=yolo26n.pt format=onnx
         ```
 
 Check the full list of supported formats and instructions on the [Export](../modes/export.md) page.
 
-### Why should I use Ultralytics YOLO11 for object detection?
+### Why should I use Ultralytics YOLO26 for object detection?
 
-Ultralytics YOLO11 is designed to offer state-of-the-art performance for object detection, segmentation, and pose estimation. Here are some key advantages:
+Ultralytics YOLO26 provides [fast, accurate models](https://www.ultralytics.com/blog/meet-ultralytics-yolo26-a-better-faster-smaller-yolo-model) for object detection, instance segmentation, semantic segmentation, pose estimation, and the other supported tasks. Key advantages include:
 
-1. **Pretrained Models**: Utilize models pretrained on popular datasets like COCO and ImageNet for faster development.
-2. **High Accuracy**: Achieves impressive mAP scores, ensuring reliable object detection.
-3. **Speed**: Optimized for real-time inference, making it ideal for applications requiring swift processing.
+1. **Pretrained Models**: Use models pretrained on popular datasets like [COCO](../datasets/detect/coco.md) and [ImageNet](../datasets/classify/imagenet.md) for faster development.
+2. **High Accuracy**: Achieves high [mAP on COCO](#models).
+3. **Speed**: Optimized for [real-time inference](https://www.ultralytics.com/glossary/real-time-inference) in latency-sensitive applications.
 4. **Flexibility**: Export models to various formats like ONNX and TensorRT for deployment across multiple platforms.
-
-Explore our [Blog](https://www.ultralytics.com/blog) for use cases and success stories showcasing YOLO11 in action.
