@@ -312,6 +312,7 @@ def on_pretrain_routine_start(trainer):
     project, name = _get_project_name(trainer)
     LOGGER.info(f"{PREFIX}Streaming training metrics to Platform")
 
+    from ultralytics.utils.checks import normalize_platform_uri
     from ultralytics.utils.logger import ConsoleLogger
 
     # Single dict for all platform callback state
@@ -353,10 +354,13 @@ def on_pretrain_routine_start(trainer):
     # Collect environment info (W&B-style metadata)
     environment = _get_environment_info()
 
-    # Build trainArgs - callback runs before get_dataset() so args.data is still original (e.g., ul:// URIs)
-    # Note: model_info is sent later in on_fit_epoch_end (epoch 0) when the model is actually loaded
+    # Auto-spawned DDP workers train from the local cache but report the dataset URI from the launcher.
+    train_args = vars(trainer.args)
+    source = normalize_platform_uri(trainer.source_data)
+    if isinstance(source, str) and source.startswith("ul://"):
+        train_args = {**train_args, "data": source}
     data = {
-        "trainArgs": vars(trainer.args),  # _send makes values JSON-encodable
+        "trainArgs": train_args,
         "epochs": trainer.epochs,
         "device": str(trainer.device),
         "environment": environment,
