@@ -1,4 +1,12 @@
 ## Our Contribution
+For our dense CIoU loss function:
+```sh
+!git clone https://github.com/Dense-Crowd-Tracking/ultralytics
+%cd ultralytics
+!git checkout aaa8d785371711c6daab3ac95e566701a72c75ee
+!pip install -e .
+```
+
 For the original CIoU loss function:
 ```sh
 !git clone https://github.com/Dense-Crowd-Tracking/ultralytics
