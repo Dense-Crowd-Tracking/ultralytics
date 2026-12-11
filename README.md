@@ -1,3 +1,13 @@
+## Our Contribution
+For the original CIoU loss function:
+```sh
+!git clone https://github.com/Dense-Crowd-Tracking/ultralytics
+%cd ultralytics
+!git checkout a969ee31e0b4e2a81f49277e53f77d98fccd6396
+!pip install -e .
+```
+
+## YOLO OFFICIAL
 <div align="center">
   <p>
     <a href="https://www.ultralytics.com/vlm?utm_source=github&utm_medium=referral&utm_campaign=vlm-launch&utm_content=banner" target="_blank">
