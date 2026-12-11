@@ -21,6 +21,14 @@ For our dense GIoU loss function:
 !git checkout 60f6435c670de5f5f369ed039503666a31fe26d9
 !pip install -e .
 ```
+For our dense DIoU loss function:
+```sh
+!git clone https://github.com/Dense-Crowd-Tracking/ultralytics
+%cd ultralytics
+!git checkout c428db36fe737c0be44d4da875243a83d0043775
+!pip install -e .
+```
+
 ## YOLO OFFICIAL
 <div align="center">
   <p>
