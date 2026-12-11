@@ -14,14 +14,14 @@ For the original CIoU loss function:
 !git checkout a969ee31e0b4e2a81f49277e53f77d98fccd6396
 !pip install -e .
 ```
-For our dense GIoU loss function:
+For the original GIoU loss function:
 ```sh
 !git clone https://github.com/Dense-Crowd-Tracking/ultralytics
 %cd ultralytics
 !git checkout 60f6435c670de5f5f369ed039503666a31fe26d9
 !pip install -e .
 ```
-For our dense DIoU loss function:
+For the original DIoU loss function:
 ```sh
 !git clone https://github.com/Dense-Crowd-Tracking/ultralytics
 %cd ultralytics
